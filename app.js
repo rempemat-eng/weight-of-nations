@@ -80,7 +80,7 @@ function start(countries, topo, FLAGS, saved) {
   state.i = Number.isFinite(saved.year) ? nearest(D.years, saved.year) : D.years.length - 1;
   if (["pop", "gdp", "pc", "gr"].includes(saved.lens)) state.lens = saved.lens;
   if (saved.sel && byIso.has(saved.sel) && !(byIso.get(saved.sel).union && state.ds === "wb")) state.sel = saved.sel;
-  if (["map", "bubbles", "table"].includes(saved.view)) state.view = saved.view;
+  if (["map", "globe", "bubbles", "table"].includes(saved.view)) state.view = saved.view;
   window.claude?.hot?.snapshot?.(() => ({ds: state.ds, year: D.years[state.i], lens: state.lens, sel: state.sel, view: state.view}));
   $("#tagline").textContent = `Where the world's people live and where its output is made, country by country, ${HY[0]} to ${W.years[1]}`;
 
@@ -139,10 +139,14 @@ function start(countries, topo, FLAGS, saved) {
   /* ---------- map ---------- */
   const mapbox = $("#mapbox"), svg = d3.select("#map"), tip = $("#tip");
   const feats = topojson.feature(topo, topo.objects.countries).features;
-  const projection = d3.geoEqualEarth().rotate([-10, 0]), path = d3.geoPath(projection);
+  const flat = d3.geoEqualEarth().rotate([-10, 0]), orb = d3.geoOrthographic();
+  let projection = flat; const path = d3.geoPath(projection);
+  svg.append("defs").html('<radialGradient id="gShade" cx="36%" cy="30%" r="78%"><stop offset="0" class="s0"/><stop offset=".55" class="s1"/><stop offset="1" class="s2"/></radialGradient><radialGradient id="gHalo"><stop offset=".9" class="h0"/><stop offset="1" class="h1"/></radialGradient>');
   const g = svg.append("g");
+  const halo = g.append("circle").attr("class", "halo").attr("fill", "url(#gHalo)");
   const sphere = g.append("path").attr("class", "sphere"), grat = g.append("path").attr("class", "grat");
   const gLand = g.append("g"), gDots = g.append("g"), gSea = g.append("g"), gLabels = g.append("g");
+  const shade = g.append("circle").attr("class", "shade").attr("fill", "url(#gShade)");
   const OCEANS = [["Pacific Ocean", -128, -18], ["Pacific Ocean", 162, 22], ["Atlantic Ocean", -40, 30], ["Atlantic Ocean", -14, -24], ["Indian Ocean", 78, -26], ["Southern Ocean", 40, -58]];
   const seaLabels = OCEANS.map(([t, lon, lat]) => ({lon, lat, el: gSea.append("text").attr("class", "ocean").text(t)}));
   const allShapes = [], mainPoly = new Map(), shapesOf = new Map();
@@ -164,6 +168,108 @@ function start(countries, topo, FLAGS, saved) {
     .filter(e => { if (e.type === "wheel") return !stacked.matches || e.ctrlKey || e.metaKey; if (e.type === "touchstart") return !stacked.matches || e.touches.length > 1 || zk > 1.01; return !e.button; })
     .on("zoom", e => { g.attr("transform", e.transform); zk = e.transform.k; onZoom(); });
   svg.call(zoom).on("dblclick.zoom", null);
+
+  /* ---------- globe: the same shapes on an orthographic projection, turned by dragging ---------- */
+  const RADN = Math.PI / 180, HOME = [-10, -18], GRAT = d3.geoGraticule().step([15, 15]).precision(5)(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let mode = "flat", rot = HOME.slice(), gk = 1, gBase = 100, lo = false, geo = null, gRaf = 0, gFast = false, ptMs = 0.001, hold = null;
+  const tally = f => { let n = 0; const walk = c => { if (typeof c[0] === "number") n++; else c.forEach(walk); }; if (f.geometry) walk(f.geometry.coordinates); return n; };
+  /* each shape gets two lighter copies of its outline: a medium one that is indistinguishable until zoomed in, and a
+     coarse one for slower devices while the globe is moving. It also gets a centre and a reach, so that shapes on
+     the far side or outside the window are skipped altogether. */
+  function loRes() {
+    if (lo) return; lo = true;
+    const pre = topojson.presimplify(topo);
+    const flatArea = ring => { let a = 0; for (let j = 1; j < ring.length; j++) a += ring[j - 1][0] * ring[j][1] - ring[j][0] * ring[j - 1][1]; return Math.abs(a) / 2; };
+    const level = (share, speck) => {
+      const cut = topojson.simplify(pre, topojson.quantile(pre, share)), fs = topojson.feature(cut, cut.objects.countries).features;
+      for (const f of fs) { if (!f.geometry) continue; const polys = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).filter(q => flatArea(q[0]) > speck); f.geometry = {type: "MultiPolygon", coordinates: polys}; }
+      return fs;
+    };
+    const coarse = level(0.05, 0.3), medium = level(0.25, 0.004);
+    allShapes.forEach((sh, j) => {
+      sh.lod = [coarse[j], medium[j], sh.f]; sh.n = sh.lod.map(tally);
+      const ref = sh.n[0] > 3 ? coarse[j] : sh.n[1] > 3 ? medium[j] : sh.f;
+      let c = d3.geoCentroid(ref); if (!isFinite(c[0]) || !isFinite(c[1])) c = d3.geoCentroid(sh.f);
+      let reach = 0; const walk = q => { if (typeof q[0] === "number") { const d = d3.geoDistance(c, q); if (d > reach) reach = d; } else q.forEach(walk); };
+      if (sh.f.geometry) walk(ref.geometry.coordinates);
+      sh.gc = c; sh.gr = reach + 0.03; sh.had = true;
+    });
+  }
+  /* where each place sits on the sphere and how large it is, in radians */
+  function geoStats() {
+    if (geo) return geo; geo = new Map();
+    for (const c of PLACES) {
+      const mp = mainPoly.get(c.iso);
+      if (mp) { const ll = d3.geoCentroid(mp.poly), b = d3.geoBounds(mp.poly); let dl = b[1][0] - b[0][0]; if (dl < 0) dl += 360;
+        geo.set(c.iso, {ll, ang: Math.sqrt(mp.a), w: dl * Math.cos((b[0][1] + b[1][1]) / 2 * RADN) * RADN, h: (b[1][1] - b[0][1]) * RADN, ok: d3.geoContains(mp.poly, ll)}); }
+      else if (c.lat != null) geo.set(c.iso, {ll: [c.lng, c.lat], ang: 0, w: 0, h: 0, ok: false});
+    }
+    return geo;
+  }
+  function drawGlobe(fast) {
+    const R = gBase * gk, centre = [-rot[0], -rot[1]], near = (ll, lim) => d3.geoDistance(ll, centre) < lim;
+    const view = Math.asin(Math.min(1, Math.hypot(Wd, Hd) / 2 / R)), pts = [0, 0, 0];
+    loRes(); orb.rotate(rot).scale(R);
+    for (const sh of allShapes) { sh.on = d3.geoDistance(sh.gc, centre) - sh.gr < view; if (sh.on) for (let v = 0; v < 3; v++) pts[v] += sh.n[v]; }
+    let lv = R >= 800 ? 2 : 1; if (fast) while (lv > 0 && pts[lv] * ptMs > 9) lv--;
+    const light = lv, t0 = performance.now();
+    halo.attr("cx", Wd / 2).attr("cy", Hd / 2).attr("r", R * 1.06); shade.attr("cx", Wd / 2).attr("cy", Hd / 2).attr("r", R);
+    sphere.attr("d", path({type: "Sphere"})); grat.attr("d", path(GRAT));
+    let done = 0;
+    for (const sh of allShapes) {
+      if (sh.on) { sh.el.setAttribute("d", path(sh.lod[lv]) || ""); sh.had = true; done += sh.n[lv]; }
+      else if (sh.had) { sh.el.setAttribute("d", ""); sh.had = false; }
+    }
+    if (done > 3000) ptMs = ptMs * 0.6 + (performance.now() - t0) / done * 0.4;
+    for (const d of dots) { const on = d.ang * R < 5.5 && near(d.ll, 1.2); d.el.style.display = on ? "" : "none"; if (on) { const q = orb(d.ll); d.el.setAttribute("cx", q[0]); d.el.setAttribute("cy", q[1]); } }
+    for (const l of labels) { const s = geo.get(l.iso), on = !!s && s.ok && s.w * R > l.n * 7.3 + 10 && s.h * R > 16 && near(s.ll, 1.1); l.el.style.display = on ? "" : "none"; if (on) { const q = orb(s.ll); l.el.setAttribute("x", q[0]); l.el.setAttribute("y", q[1]); } }
+    for (const s of seaLabels) { const on = gk < 4 && near([s.lon, s.lat], 1); s.el.style("display", on ? null : "none"); if (on) { const q = orb([s.lon, s.lat]); s.el.attr("x", q[0]).attr("y", q[1]); } }
+    svg.node().__drawMs = performance.now() - t0; svg.node().__light = light;
+  }
+  const queueGlobe = fast => { gFast = fast; if (!gRaf) gRaf = requestAnimationFrame(() => { gRaf = 0; drawGlobe(gFast); }); };
+  /* one finger or the mouse turns the globe; the wheel or a pinch changes its size */
+  const grip = e => { const pts = d3.pointers(e, svg.node()); return {n: pts.length, x: d3.mean(pts, q => q[0]), y: d3.mean(pts, q => q[1]), rot: rot.slice()}; };
+  const spin = d3.zoom().scaleExtent([1, 12])
+    .filter(e => e.type === "wheel" ? !stacked.matches || e.ctrlKey || e.metaKey : !e.button)
+    .on("start", e => { const se = e.sourceEvent; hold = se && se.type !== "wheel" ? grip(se) : null; })
+    .on("zoom", e => {
+      gk = e.transform.k; const se = e.sourceEvent;
+      if (se && se.type !== "wheel") {
+        const now = grip(se);
+        if (!hold || now.n !== hold.n) hold = now;
+        else { const step = 1 / RADN / (gBase * gk); rot = [hold.rot[0] + (now.x - hold.x) * step, clamp(hold.rot[1] - (now.y - hold.y) * step, -85, 85)]; }
+      }
+      queueGlobe(true);
+    })
+    .on("end", () => { hold = null; queueGlobe(false); });
+  function spinTo(to, k1, ms) {
+    const r0 = rot.slice(), k0 = gk, dl = ((to[0] - r0[0]) % 360 + 540) % 360 - 180;
+    svg.interrupt().transition().duration(reduced ? 0 : ms).tween("spin", () => t => {
+      rot = [r0[0] + dl * t, r0[1] + (to[1] - r0[1]) * t]; gk = k0 * Math.pow(k1 / k0, t);
+      svg.node().__zoom = d3.zoomIdentity.scale(gk); drawGlobe(t < 1);
+    });
+  }
+  function switchMode(want) {
+    mode = want; svg.interrupt(); svg.on(".zoom", null);
+    projection = want === "globe" ? orb : flat; path.projection(projection);
+    for (const sh of allShapes) sh.had = true;
+    svg.classed("globe", want === "globe"); g.attr("transform", null); svg.node().__zoom = d3.zoomIdentity; zk = 1; Wd = 0;
+    svg.call(want === "globe" ? spin : zoom).on("dblclick.zoom", null);
+  }
+  function layoutGlobe(r) {
+    Wd = r.width; Hd = r.height; svg.attr("viewBox", `0 0 ${Wd} ${Hd}`);
+    gBase = Math.max(60, Math.min(Wd, Hd) / 2 - 12); orb.translate([Wd / 2, Hd / 2]); geoStats();
+    gDots.selectAll("*").remove(); dots.length = 0;
+    for (const c of PLACES) {
+      if (!c.pop && !c.h) continue;
+      const s = geo.get(c.iso); if (!s || s.ang > 0.05) continue;
+      const el = gDots.append("circle").attr("class", "dot").attr("r", 2.8).node(); el.dataset.iso = c.iso; dots.push({el, iso: c.iso, ll: s.ll, ang: s.ang, size: 0});
+    }
+    for (const l of labels) { l.el.style.fontSize = "10px"; l.el.style.strokeWidth = "2.6px"; }
+    for (const s of seaLabels) s.el.style("font-size", "13px");
+    svg.style("touch-action", "none"); svg.node().__zoom = d3.zoomIdentity.scale(gk);
+    drawGlobe(false); paint(); markSel();
+  }
   function onZoom() {
     for (const d of dots) { d.el.setAttribute("r", (zk < 1.6 ? 2.6 : 3.6) / zk); d.el.style.display = d.size * zk < 9 ? "" : "none"; }
     for (const s of seaLabels) s.el.style("font-size", 13 / zk + "px").style("display", zk > 5 ? "none" : null);
@@ -176,6 +282,8 @@ function start(countries, topo, FLAGS, saved) {
   }
   function layout() {
     const r = mapbox.getBoundingClientRect(); if (r.width < 40 || r.height < 40) return;
+    const want = state.view === "globe" ? "globe" : "flat"; if (want !== mode) switchMode(want);
+    if (mode === "globe") return layoutGlobe(r);
     const prev = Wd ? d3.zoomTransform(svg.node()) : null; let keep = null;
     if (prev && prev.k > 1.01) { const ll = projection.invert(prev.invert([Wd / 2, Hd / 2])); if (ll && isFinite(ll[0])) keep = {k: prev.k, ll}; }
     Wd = r.width; Hd = r.height;
@@ -216,15 +324,24 @@ function start(countries, topo, FLAGS, saved) {
     return null;
   }
   function flyTo(iso, force) {
+    if (mode === "globe") {
+      const c = byIso.get(iso); if (!c || !Wd) return;
+      const key = c.union ? c.members.filter(m => mainPoly.has(m)).sort((a, b) => mainPoly.get(b).a - mainPoly.get(a).a)[0] : iso, s = geoStats().get(key); if (!s) return;
+      const span = Math.max(s.ang * gBase, 1), min = Math.min(Wd, Hd);
+      if (!force && span * gk >= 14 && d3.geoDistance(s.ll, [-rot[0], -rot[1]]) < 1.2) return;
+      spinTo([-s.ll[0], clamp(-s.ll[1], -70, 70)], force ? clamp(0.22 * min / span, 1, 8) : Math.max(gk, Math.min(0.1 * min / span, 5)), 900);
+      return;
+    }
     const p = place(iso); if (!p || !Wd) return;
     const cur = d3.zoomTransform(svg.node()), min = Math.min(Wd, Hd);
     if (!force && p.size * cur.k >= 14) return;
     const k = force ? Math.max(1, Math.min(24, 0.22 * min / p.size)) : Math.max(cur.k, Math.min(0.1 * min / p.size, 6));
     svg.transition().duration(reduced ? 0 : 700).call(zoom.transform, d3.zoomIdentity.translate(Wd / 2, Hd / 2).scale(k).translate(-p.x, -p.y));
   }
-  $("#zin").onclick = () => svg.transition().duration(reduced ? 0 : 250).call(zoom.scaleBy, 1.8);
-  $("#zout").onclick = () => svg.transition().duration(reduced ? 0 : 250).call(zoom.scaleBy, 1 / 1.8);
-  $("#zreset").onclick = () => svg.transition().duration(reduced ? 0 : 400).call(zoom.transform, d3.zoomIdentity);
+  const zb = () => mode === "globe" ? spin : zoom;
+  $("#zin").onclick = () => svg.transition().duration(reduced ? 0 : 250).call(zb().scaleBy, 1.8);
+  $("#zout").onclick = () => svg.transition().duration(reduced ? 0 : 250).call(zb().scaleBy, 1 / 1.8);
+  $("#zreset").onclick = () => mode === "globe" ? spinTo(HOME, 1, 600) : svg.transition().duration(reduced ? 0 : 400).call(zoom.transform, d3.zoomIdentity);
 
   /* ---------- highlighting ---------- */
   const bub = new Map();
@@ -742,7 +859,7 @@ function start(countries, topo, FLAGS, saved) {
     state.sel = iso || null; if (!state.sel) state.base = "world";
     markSel(); refresh();
     if (state.sel) {
-      if (state.view === "map" && opts.fly !== false) flyTo(state.sel, opts.force);
+      if (onMap() && opts.fly !== false) flyTo(state.sel, opts.force);
       const p = $("#panel"); p.scrollTop = 0;
       if (stacked.matches && opts.force) p.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "start"});
     }
@@ -758,13 +875,14 @@ function start(countries, topo, FLAGS, saved) {
     for (const b of $$("#era button")) b.setAttribute("aria-pressed", String(b.dataset.ds === id));
     syncYear(); markSel(); refresh();
   }
+  const onMap = () => state.view === "map" || state.view === "globe";
   function setView(v) {
     state.view = v; for (const b of $$("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === v));
     $("#colmap").classList.toggle("table", v === "table"); $("#tablebox").hidden = v !== "table";
-    $("#map").toggleAttribute("hidden", v !== "map"); $("#bubbles").toggleAttribute("hidden", v !== "bubbles"); $("#zoomer").hidden = v !== "map";
-    mapbox.classList.toggle("tall", v === "bubbles"); tip.hidden = true;
+    $("#map").toggleAttribute("hidden", !onMap()); $("#bubbles").toggleAttribute("hidden", v !== "bubbles"); $("#zoomer").hidden = !onMap();
+    mapbox.classList.toggle("tall", v === "bubbles" || v === "globe"); tip.hidden = true;
     renderInsight(); writeHash();
-    if (v === "table") renderTable(); else requestAnimationFrame(() => { if (v === "map") layout(); else renderBubbles(); });
+    if (v === "table") renderTable(); else requestAnimationFrame(() => { if (onMap()) layout(); else renderBubbles(); });
   }
   $("#lens").addEventListener("click", e => { const b = e.target.closest("button[data-lens]"); if (b) setLens(b.dataset.lens); });
   $("#era").addEventListener("click", e => { const b = e.target.closest("button[data-ds]"); if (b) setDs(b.dataset.ds); });
@@ -791,7 +909,7 @@ function start(countries, topo, FLAGS, saved) {
     const parts = location.hash.slice(1).toLowerCase().split("-"); if (parts.length < 2) return;
     let sel = state.sel, year = null, lens = state.lens, ds = state.ds, view = state.view;
     for (const t of parts) {
-      if (["pop", "gdp", "pc", "gr"].includes(t)) lens = t; else if (t === "wb" || t === "mp") ds = t; else if (["map", "bubbles", "table"].includes(t)) view = t;
+      if (["pop", "gdp", "pc", "gr"].includes(t)) lens = t; else if (t === "wb" || t === "mp") ds = t; else if (["map", "globe", "bubbles", "table"].includes(t)) view = t;
       else if (/^\d{4}$/.test(t)) year = +t; else if (t === "world") sel = null; else if (byIso.has(t.toUpperCase())) sel = t.toUpperCase();
     }
     if (ds !== state.ds) setDs(ds);
@@ -833,7 +951,7 @@ function start(countries, topo, FLAGS, saved) {
     if (state.view === "table") return;
     if (Math.abs(mapbox.clientWidth - lastW) < 2 && Math.abs(mapbox.clientHeight - lastH) < 2) return;
     lastW = mapbox.clientWidth; lastH = mapbox.clientHeight;
-    if (state.view === "map") layout(); else renderBubbles();
+    if (onMap()) layout(); else renderBubbles();
     if (state.sel) renderPanel();
   }, 120); }).observe(mapbox);
 }

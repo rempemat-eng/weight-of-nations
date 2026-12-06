@@ -2,7 +2,7 @@
 
 An interactive atlas of where the world's people live and where its output is made, country by country, from 1820 to today. It is a plain static web app: one HTML page, one stylesheet, one script and three data files. There is nothing to build.
 
-- **Map**, **Bubbles** and **Table** views of population, GDP, GDP per person and growth
+- **Map**, **Globe**, **Bubbles** and **Table** views of population, GDP, GDP per person and growth; the globe turns with one finger and zooms with a pinch
 - **Since 1960**: World Bank figures in current US dollars
 - **Since 1820**: Maddison Project estimates at purchasing power
 - A profile for every country in four tabs (overview, economy, people, facts): shares of the world over time, comparisons, IMF growth projections, indicators and links
