@@ -1,0 +1,72 @@
+# Publishes the atlas to GitHub Pages, and refreshes its data every week.
+#   push to main          -> check the data, publish
+#   every Monday 05:17 UTC -> download fresh data, check it, commit it, publish
+#   "Run workflow" button -> the same as the weekly run
+name: Update data and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Install pdftotext (reads the UN leaders list)
+        if: github.event_name != 'push'
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Refresh the data
+        if: github.event_name != 'push'
+        run: python3 scripts/build_data.py
+
+      - name: Check the data
+        run: python3 scripts/build_data.py --check
+
+      - name: Commit the refreshed data
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data sources/cache
+          git diff --cached --quiet || (git commit -m "Refresh data $(date -u +%F)" && git push)
+
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          cp -r index.html styles.css app.js sw.js manifest.webmanifest icons data _site/
+          touch _site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

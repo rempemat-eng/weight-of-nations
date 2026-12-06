@@ -1,0 +1,90 @@
+# The Weight of Nations
+
+An interactive atlas of where the world's people live and where its output is made, country by country, from 1820 to today. It is a plain static web app: one HTML page, one stylesheet, one script and three data files. There is nothing to build.
+
+- **Map**, **Bubbles** and **Table** views of population, GDP, GDP per person and growth
+- **Since 1960**: World Bank figures in current US dollars
+- **Since 1820**: Maddison Project estimates at purchasing power
+- A profile for every country: shares of the world over time, comparisons, IMF growth projections, indicators, facts and links
+- Installable on a phone or computer, and usable offline once opened
+
+## Put it online with GitHub Pages
+
+1. Create an empty repository on GitHub, for example `weight-of-nations`.
+2. In this folder run:
+
+   ```
+   git init
+   git add .
+   git commit -m "The Weight of Nations"
+   git branch -M main
+   git remote add origin https://github.com/YOUR-NAME/weight-of-nations.git
+   git push -u origin main
+   ```
+
+3. On GitHub open **Settings → Pages** and set **Source** to **GitHub Actions**.
+4. Open the **Actions** tab. The workflow "Update data and deploy" publishes the site at `https://YOUR-NAME.github.io/weight-of-nations/`. If its first run started before step 3, run it again with **Run workflow**.
+
+## Install it as an app
+
+- **iPhone or iPad:** open the site in Safari, tap Share, then **Add to Home Screen**.
+- **Mac:** in Safari choose **File → Add to Dock**. In Chrome use the install icon in the address bar.
+
+## Automatic updates
+
+`.github/workflows/update-and-deploy.yml` runs every Monday at 05:17 UTC, and whenever you press **Run workflow** in the Actions tab. It:
+
+1. runs `scripts/build_data.py`, which downloads the latest figures and rebuilds `data/countries.json`;
+2. checks the result (number of countries, plausible world totals, no sudden loss of data);
+3. commits the refreshed data and republishes the site.
+
+If the World Bank cannot be reached, or the checks fail, nothing is published and the site keeps its previous data. If one of the other sources fails, its last good copy in `sources/cache/` is used and the log says so. GitHub pauses scheduled workflows in repositories with no activity for 60 days; the weekly data commit counts as activity.
+
+When the World Bank publishes a new year, the slider extends by itself.
+
+## Run it on your own computer
+
+```
+python3 -m http.server 8000
+```
+
+then open `http://localhost:8000`. To refresh the data yourself:
+
+```
+python3 scripts/build_data.py           # download and rebuild
+python3 scripts/build_data.py --check   # only check the existing files
+```
+
+The script needs Python 3.9 or later and `curl`, both of which a Mac already has. Reading the UN leaders list also needs `pdftotext` (`brew install poppler`); without it the saved copy is used. Every line of the script carries a comment explaining what it does.
+
+## What is in the folder
+
+| Path | What it is |
+| --- | --- |
+| `index.html`, `styles.css`, `app.js` | the app |
+| `sw.js`, `manifest.webmanifest`, `icons/` | offline support and the home-screen icon |
+| `data/` | the three files the app loads: figures, country shapes, flags |
+| `scripts/build_data.py` | downloads the sources and rebuilds `data/` |
+| `sources/` | inputs that do not change week to week, and `cache/` with the last good copy of each download |
+| `.github/workflows/` | the weekly refresh and the deployment |
+
+## Sources
+
+| What | Source |
+| --- | --- |
+| Population, GDP, growth, life expectancy, indicators, income groups | [World Bank, World Development Indicators](https://data.worldbank.org/) (CC BY 4.0) |
+| Taiwan, years the World Bank has not published, projections, government debt | [IMF, World Economic Outlook](https://www.imf.org/en/Publications/WEO) |
+| Human Development Index | [UNDP, Human Development Report](https://hdr.undp.org/data-center/human-development-index) (CC BY 3.0 IGO) |
+| Population and GDP since 1820 | [Maddison Project Database 2023](https://doi.org/10.34894/INZBF2), Bolt and van Zanden (CC BY 4.0) |
+| Heads of state and government | [UN Protocol and Liaison Service](https://www.un.org/dgacm/en/node/4316) |
+| Currencies | [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html), published by SIX |
+| Capitals, languages, borders, calling codes, domains | [world-countries](https://github.com/mledoze/countries) 5.1.0 (ODbL), cross-checked |
+| Driving side, titles of linked articles | [Wikidata](https://www.wikidata.org/) (CC0) |
+| Country shapes | [Natural Earth](https://www.naturalearthdata.com/) 1:50m via world-atlas 2.0.2 (public domain) |
+| Flags | country-flag-icons 1.6.20 (MIT) |
+
+The app's own **Sources** button explains how the figures are combined: fixed shares of the world total, the five-year rule for missing years, how former states are drawn, and why the two periods are never mixed.
+
+## How the long-run file was made
+
+`sources/maddison-2023.csv` holds the rows from 1800 onward of the "Full data" sheet of `mpd2023_web.xlsx`, unchanged apart from rounding. `sources/maddison-2023-world.csv` holds the world totals from its "Regional data" sheet. Both come from the DOI above.

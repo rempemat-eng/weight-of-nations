@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Weight of Nations</title>
+<meta name="description" content="An interactive atlas of where the world's people live and where its output is made, country by country, from 1820 to today.">
+<meta name="theme-color" content="#f2f3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nations">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+<header class="mast">
+  <div>
+    <h1>The Weight of Nations</h1>
+    <p id="tagline">Where the world's people live and where its output is made, country by country, from 1820 to today</p>
+  </div>
+  <div class="tools">
+    <div class="search">
+      <input id="q" type="search" placeholder="Find a country" autocomplete="off" aria-label="Find a country" aria-controls="qlist">
+      <ul id="qlist" role="listbox" hidden></ul>
+    </div>
+    <button class="btn" id="lucky" type="button">Surprise me</button>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="map" aria-pressed="true">Map</button>
+      <button type="button" data-view="bubbles" aria-pressed="false">Bubbles</button>
+      <button type="button" data-view="table" aria-pressed="false">Table</button>
+    </div>
+    <button class="btn" id="about" type="button">Sources</button>
+  </div>
+</header>
+
+<section class="ctrl">
+  <div class="seg lens" id="lens" role="group" aria-label="Colour by">
+    <button type="button" data-lens="pop" aria-pressed="true">Population</button>
+    <button type="button" data-lens="gdp" aria-pressed="false">GDP</button>
+    <button type="button" data-lens="pc" aria-pressed="false">GDP per person</button>
+    <button type="button" data-lens="gr" aria-pressed="false">Growth</button>
+  </div>
+  <div class="seg" id="era" role="group" aria-label="Period and source">
+    <button type="button" data-ds="wb" aria-pressed="true" title="World Bank figures in current US dollars at market exchange rates">Since 1960</button>
+    <button type="button" data-ds="mp" aria-pressed="false" title="Maddison Project estimates in 2011 dollars at purchasing power">Since 1820</button>
+  </div>
+  <div class="year">
+    <button class="btn" id="play" type="button" aria-pressed="false">Play</button>
+    <span class="ends num" id="yrFirst"></span>
+    <input id="yr" type="range" min="0" max="1" step="1" value="1" aria-label="Year">
+    <output id="yrOut" for="yr" class="num"></output>
+  </div>
+</section>
+
+<main class="stage" id="stage">
+  <div class="col-map" id="colmap">
+    <div class="insight" id="insight"><p class="lead">Loading the atlas</p><p class="sub">Fetching country shapes and two centuries of figures.</p></div>
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="World map shaded by the selected measure. The Table view lists every value."></svg>
+      <svg id="bubbles" role="img" aria-label="Bubble chart of life expectancy against GDP per person. The Table view lists every value." hidden></svg>
+      <div class="zoomer" id="zoomer"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zreset" aria-label="Reset the map" title="Reset the map">&#8962;</button></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="tablebox" id="tablebox" hidden></div>
+  </div>
+  <aside class="panel" id="panel" aria-label="Details"></aside>
+</main>
+</div>
+
+<dialog id="sources" aria-labelledby="srcTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="srcTitle">Sources and method</h2><button class="btn" id="srcClose" type="button">Close</button></div>
+    <p id="srcBuilt" class="dlg-built"></p>
+    <h3>Figures since 1960</h3>
+    <ul>
+      <li><a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank, World Development Indicators</a>: population, GDP in current US dollars at market exchange rates, real GDP growth, life expectancy and the indicators in each profile. <span id="srcWb"></span></li>
+      <li><a href="https://www.imf.org/en/Publications/WEO" target="_blank" rel="noopener">IMF, World Economic Outlook</a>: Taiwan, years the World Bank has not yet published (marked as IMF estimates), growth projections and government debt. <span id="srcImf"></span></li>
+      <li><a href="https://hdr.undp.org/data-center/human-development-index" target="_blank" rel="noopener">UNDP, Human Development Report</a>: the Human Development Index. <span id="srcHdi"></span></li>
+    </ul>
+    <h3>Figures since 1820</h3>
+    <ul>
+      <li><a href="https://doi.org/10.34894/INZBF2" target="_blank" rel="noopener">Maddison Project Database 2023</a> (Bolt and van Zanden, University of Groningen): population and GDP per person in 2011 international dollars at purchasing power, for 169 economies to 2022. Because it adjusts for price levels, a country's share of world output differs from the market-rate view since 1960; the two are never mixed.</li>
+      <li>Before 1950 the estimates are scholarly reconstructions and exist only for some countries and years. The atlas shows the six years for which Maddison publishes a world total (1820, 1850, 1870, 1900, 1920 and 1940). Where a country has no estimate for one of those years, the nearest one within ten years is shown and labelled with its own year.</li>
+      <li>The former USSR, Yugoslavia, Czechoslovakia and pre-partition India appear as single units, drawn on today's borders, until every successor has figures of its own.</li>
+    </ul>
+    <h3>Facts in each profile</h3>
+    <ul>
+      <li><a href="https://www.un.org/dgacm/en/node/4316" target="_blank" rel="noopener">United Nations Protocol and Liaison Service</a>: heads of state and government, as notified to the UN by each mission. <span id="srcUn"></span> The list can lag behind events; where it is blank or disputed, nothing is shown.</li>
+      <li><a href="https://www.iso.org/iso-4217-currency-codes.html" target="_blank" rel="noopener">ISO 4217</a>, as published by its maintenance agency, SIX: currencies. <span id="srcIso"></span></li>
+      <li>World Bank: income group, region, land and surface area. <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">The world-countries dataset</a>: capitals, languages, borders, calling codes and domains, checked against the World Bank's capitals and the map's own shapes. <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>: driving side and the titles of linked articles.</li>
+    </ul>
+    <h3>Map</h3>
+    <ul>
+      <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>, 1:50 million, in the Equal Earth projection, which keeps every country's area in true proportion. Names and boundaries imply no position on the status of any territory.</li>
+    </ul>
+    <h3>How to read it</h3>
+    <ul>
+      <li>Population and GDP are coloured by each country's share of the world total, with fixed class limits, so any two years and both measures compare like for like. GDP per person is shown relative to the world average, which equals a country's share of world GDP divided by its share of world population.</li>
+      <li>Where a year is missing in the World Bank series, the latest figure from the previous five years is shown with its year. Growth is never carried forward.</li>
+      <li>Shares before 1950 use Maddison's published world totals, which include regions without country estimates, so the shares shown do not add up to 100%.</li>
+    </ul>
+    <p class="dlg-foot">Data: World Bank and Maddison Project under CC BY 4.0, UNDP under CC BY 3.0 IGO, Wikidata under CC0, world-countries under ODbL, Natural Earth in the public domain. Flags from the country-flag-icons project (MIT).</p>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
