@@ -29,13 +29,12 @@
       <input id="q" type="search" placeholder="Find a country" autocomplete="off" aria-label="Find a country" aria-controls="qlist">
       <ul id="qlist" role="listbox" hidden></ul>
     </div>
-    <button class="btn" id="lucky" type="button">Surprise me</button>
     <div class="seg" role="group" aria-label="View">
       <button type="button" data-view="map" aria-pressed="true">Map</button>
       <button type="button" data-view="bubbles" aria-pressed="false">Bubbles</button>
       <button type="button" data-view="table" aria-pressed="false">Table</button>
     </div>
-    <button class="btn" id="about" type="button">Sources</button>
+    <button class="linkish wide-only" id="about" type="button">Sources</button>
   </div>
 </header>
 
@@ -46,11 +45,11 @@
     <button type="button" data-lens="pc" aria-pressed="false">GDP per person</button>
     <button type="button" data-lens="gr" aria-pressed="false">Growth</button>
   </div>
-  <div class="seg" id="era" role="group" aria-label="Period and source">
-    <button type="button" data-ds="wb" aria-pressed="true" title="World Bank figures in current US dollars at market exchange rates">Since 1960</button>
-    <button type="button" data-ds="mp" aria-pressed="false" title="Maddison Project estimates in 2011 dollars at purchasing power">Since 1820</button>
-  </div>
   <div class="year">
+    <div class="seg" id="era" role="group" aria-label="Period and source">
+      <button type="button" data-ds="wb" aria-pressed="true" aria-label="Since 1960, World Bank" title="World Bank figures in current US dollars at market exchange rates"><span class="era-l">Since </span>1960<span class="era-s">+</span></button>
+      <button type="button" data-ds="mp" aria-pressed="false" aria-label="Since 1820, Maddison Project" title="Maddison Project estimates in 2011 dollars at purchasing power"><span class="era-l">Since </span>1820<span class="era-s">+</span></button>
+    </div>
     <button class="btn" id="play" type="button" aria-pressed="false">Play</button>
     <span class="ends num" id="yrFirst"></span>
     <input id="yr" type="range" min="0" max="1" step="1" value="1" aria-label="Year">
@@ -105,6 +104,7 @@
       <li>Population and GDP are coloured by each country's share of the world total, with fixed class limits, so any two years and both measures compare like for like. GDP per person is shown relative to the world average, which equals a country's share of world GDP divided by its share of world population.</li>
       <li>Where a year is missing in the World Bank series, the latest figure from the previous five years is shown with its year. Growth is never carried forward.</li>
       <li>Shares before 1950 use Maddison's published world totals, which include regions without country estimates, so the shares shown do not add up to 100%.</li>
+      <li>Regional totals are the World Bank's own since 1960 and Maddison's since 1820. The two group countries differently, so their regions are not comparable with each other.</li>
     </ul>
     <p class="dlg-foot">Data: World Bank and Maddison Project under CC BY 4.0, UNDP under CC BY 3.0 IGO, Wikidata under CC0, world-countries under ODbL, Natural Earth in the public domain. Flags from the country-flag-icons project (MIT).</p>
   </div>

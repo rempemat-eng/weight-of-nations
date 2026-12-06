@@ -5,7 +5,9 @@ An interactive atlas of where the world's people live and where its output is ma
 - **Map**, **Bubbles** and **Table** views of population, GDP, GDP per person and growth
 - **Since 1960**: World Bank figures in current US dollars
 - **Since 1820**: Maddison Project estimates at purchasing power
-- A profile for every country: shares of the world over time, comparisons, IMF growth projections, indicators, facts and links
+- A profile for every country in four tabs (overview, economy, people, facts): shares of the world over time, comparisons, IMF growth projections, indicators and links
+- The world by region: the World Bank's seven regions since 1960 and the Maddison Project's eight since 1820, each lighting up on the map
+- Every view has its own address, for example `#deu-2025-gdp-wb-map`, so a link reopens the same country, year and lens
 - Installable on a phone or computer, and usable offline once opened
 
 ## Put it online with GitHub Pages
@@ -87,4 +89,4 @@ The app's own **Sources** button explains how the figures are combined: fixed sh
 
 ## How the long-run file was made
 
-`sources/maddison-2023.csv` holds the rows from 1800 onward of the "Full data" sheet of `mpd2023_web.xlsx`, unchanged apart from rounding. `sources/maddison-2023-world.csv` holds the world totals from its "Regional data" sheet. Both come from the DOI above.
+`sources/maddison-2023.csv` holds the rows from 1800 onward of the "Full data" sheet of `mpd2023_web.xlsx`, unchanged apart from rounding. `sources/maddison-2023-world.csv` holds the world totals from its "Regional data" sheet, and `sources/maddison-2023-regions.csv` the eight regional totals from the same sheet. All three come from the DOI above.

@@ -318,9 +318,16 @@ def load_json(path):                                              # defined here
 
 def build_history(names):                                         # defined here: the 1820-2022 series from the Maddison Project Database
     series = defaultdict(dict)                                    # code -> {year: (GDP per person, population in thousands)}
+    region_of = {}                                                # code -> Maddison's name for its world region
     with open(SRC / "maddison-2023.csv", newline="") as handle:   # open() with "with" closes the file afterwards
-        for row in csv.DictReader(handle):                        # each row: code, year, gdppc_2011usd, pop_thousands
+        for row in csv.DictReader(handle):                        # each row: code, year, gdppc_2011usd, pop_thousands, region
             series[row["code"]][int(row["year"])] = (float(row["gdppc_2011usd"]), float(row["pop_thousands"]))  # store both numbers as a tuple
+            region_of[row["code"]] = row["region"]                # the same on every row of a country
+    region_of["XIN"] = region_of["IND"]                           # undivided India sits in the same region as India
+    published = defaultdict(dict)                                 # region -> {year: (GDP per person or None, population in thousands)}
+    with open(SRC / "maddison-2023-regions.csv", newline="") as handle:  # Maddison's own regional totals for benchmark years
+        for row in csv.DictReader(handle):                        # each row: region, year, gdppc_2011usd, pop_thousands
+            published[row["region"]][int(row["year"])] = (float(row["gdppc_2011usd"]) if row["gdppc_2011usd"] else None, float(row["pop_thousands"]))  # an empty cell becomes None
     with open(SRC / "maddison-2023-world.csv", newline="") as handle:  # Maddison's own world totals for benchmark years
         world = {int(r["year"]): (float(r["world_gdppc_2011usd"]), float(r["world_pop_thousands"])) for r in csv.DictReader(handle)}  # year -> the same tuple
     series["XIN"] = {y: v for y, v in series["IND"].items() if y < 1947}  # until 1946 Maddison's "India" is undivided India
@@ -367,15 +374,15 @@ def build_history(names):                                         # defined here
             print(f"  Maddison code {code} is not on the map; skipped")  # tell the person running the build
             continue                                              # move on to the next code
         pop, gdp, used = arrays(code)                             # unpack the returned tuple
-        history[code] = {"pop": pop, "gdp": gdp}                  # the block stored on the country's record
+        history[code] = {"pop": pop, "gdp": gdp, "reg": region_of[code]}  # the block stored on the country's record
         if used:                                                  # an empty dict is False
             history[code]["hy"] = used                            # which stops use a nearby year
     for member, at in via.items():                                # members shown through a union
-        history.setdefault(member, {"pop": [None] * len(stops), "gdp": [None] * len(stops)})["via"] = [at.get(i) for i in range(len(stops))]  # setdefault() adds the block if missing
+        history.setdefault(member, {"pop": [None] * len(stops), "gdp": [None] * len(stops), "reg": "Eastern Europe"})["via"] = [at.get(i) for i in range(len(stops))]  # setdefault() adds the block if missing (only Kosovo)
     unions = []                                                   # extra records for the former states
     for code, union in UNIONS.items():                            # build one record per union
         pop, gdp, used = arrays(code, only=active[code])          # blank outside the years it is shown
-        block = {"pop": pop, "gdp": gdp}                          # the same shape as a country's block
+        block = {"pop": pop, "gdp": gdp, "reg": region_of[code]}  # the same shape as a country's block
         if used:                                                  # borrowed years, if any
             block["hy"] = used                                    # stored the same way
         unions.append({"iso": code, "name": union["name"], "union": True, "members": union["members"] + union["also"], "wiki": union["wiki"], "h": block})  # one finished record
@@ -387,7 +394,20 @@ def build_history(names):                                         # defined here
             units = [h for c, h in history.items() if not (h.get("via") or [None] * len(stops))[index]] + [u["h"] for u in unions]  # countries not inside a union, plus the unions
             world_pop.append(sum(h["pop"][index] or 0 for h in units))  # sum() over a generator; "or 0" treats None as zero
             world_gdp.append(sig(sum(h["gdp"][index] or 0 for h in units), 5))  # GDP of all units, in millions
-    return {"years": stops, "pop": world_pop, "gdp": world_gdp}, history, unions  # the world block, the per-country blocks, the union records
+    regions = []                                                  # one entry per Maddison region, with stop-by-stop totals
+    for name in sorted(published):                                # the eight regions in alphabetical order
+        pop, gdp = [], []                                         # this region's totals
+        for index, year in enumerate(stops):                      # one entry per stop
+            if year < 1950:                                       # early years: Maddison's published regional totals
+                found = published[name].get(year)                 # None when the region has no total for this year
+                pop.append(round(found[1] * 1000) if found else None)  # thousands -> people
+                gdp.append(sig(found[0] * found[1] / 1000) if found and found[0] else None)  # blank when GDP per person is not published
+            else:                                                 # from 1950: add up the units that belong to the region
+                units = [h for c, h in history.items() if h["reg"] == name and not (h.get("via") or [None] * len(stops))[index]] + [u["h"] for u in unions if u["h"]["reg"] == name]  # countries outside a union, plus unions
+                pop.append(sum(h["pop"][index] or 0 for h in units))  # people in the region
+                gdp.append(sig(sum(h["gdp"][index] or 0 for h in units)))  # the region's GDP in millions
+        regions.append({"name": name, "pop": pop, "gdp": gdp})    # one finished region
+    return {"years": stops, "pop": world_pop, "gdp": world_gdp, "regions": regions}, history, unions  # the world block, the per-country blocks, the union records
 
 
 def build():                                                      # defined here: download everything and write the data files
@@ -538,7 +558,9 @@ def build():                                                      # defined here
         "le": column(series["le"]["WLD"], lambda v: round(v, 1)),  # world life expectancy by year
         "ind": {k: [sig(t["WLD"][0]), t["WLD"][1]] for k, t in latest.items() if "WLD" in t},  # world values of the indicators
         "fc": {"from": last_year + 1, "g": [None if outlook.get(y) is None else round(outlook[y], 1) for y in range(last_year + 1, last_year + 6)]},  # world growth projections
-        "hist": hist_world,                                       # Maddison's years and world totals
+        "hist": hist_world,                                       # Maddison's years, world totals and regional totals
+        "regions": [{"name": name, "pop": column(series["pop"][code], lambda v: int(round(v))), "gdp": column(series["gdp"][code], lambda v: sig(v / 1e6, 5))}  # the World Bank's own regional totals
+                    for code, name in sorted({(e["region"]["id"], e["region"]["value"].strip()) for e in economies.values()})],  # a set of (code, name) pairs gives the seven regions once each
         "fetched": {**FETCHED, "hdi_report": hdi["report"], "leaders_list": leaders["date"], "currency_list": money["published"]},  # ** unpacks one dict into another: when each source was read or published
     }                                                             # the closing bracket ends the literal
     if "WLD" in hdi["values"]:                                    # UNDP's world average
@@ -593,6 +615,10 @@ def check(everything, previous=None):                             # defined here
             problems.append(f"{rec['iso']} has an implausible life expectancy")  # list.append() adds this message to the list of problems
         if not rec.get("name"):                                   # an empty or missing name
             problems.append(f"{rec['iso']} has no name")  # list.append() adds this message to the list of problems
+    if len(world["regions"]) != 7 or abs(sum(r["pop"][-1] for r in world["regions"]) / world["pop"][-1] - 1) > 0.01:  # the seven regions must add up to the world
+        problems.append("the World Bank regions are missing or do not add up to the world")
+    if len(world["hist"]["regions"]) != 8:                        # Maddison divides the world into eight regions
+        problems.append("the Maddison regions are missing")
     stops = world["hist"]["years"]                                # the long-run years
     if stops[:6] != EARLY_STOPS or stops[-1] < 2022:              # [:6] is the first six items
         problems.append("the long-run years are not as expected")  # list.append() adds this message to the list of problems

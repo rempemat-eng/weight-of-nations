@@ -46,7 +46,7 @@ const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const fmtDate = iso => { const d = new Date(iso + "T00:00:00Z"); return isNaN(d) ? iso : d.toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}); };
 
 const SHARE = [0.01, 0.05, 0.25, 1, 3, 10], PCB = [1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8], GRB = [-6, -3, 0, 3, 6];
-const state = {ds: "wb", i: -1, lens: "pop", sel: null, base: "world", dir: "top", view: "map", sort: null};
+const state = {ds: "wb", i: -1, lens: "pop", sel: null, base: "world", dir: "top", view: "map", sort: null, tab: "overview", note: false};
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stacked = matchMedia("(max-width: 980px)");
 const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
@@ -140,9 +140,6 @@ function start(countries, topo, FLAGS, saved) {
   const mapbox = $("#mapbox"), svg = d3.select("#map"), tip = $("#tip");
   const feats = topojson.feature(topo, topo.objects.countries).features;
   const projection = d3.geoEqualEarth().rotate([-10, 0]), path = d3.geoPath(projection);
-  const pat = svg.append("defs").append("pattern").attr("id", "nodata").attr("width", 4).attr("height", 4).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
-  pat.append("rect").attr("width", 4).attr("height", 4).style("fill", "var(--nodata)");
-  pat.append("line").attr("y2", 4).style("stroke", "var(--ink3)").style("stroke-width", 1).style("opacity", .45);
   const g = svg.append("g");
   const sphere = g.append("path").attr("class", "sphere"), grat = g.append("path").attr("class", "grat");
   const gLand = g.append("g"), gDots = g.append("g"), gSea = g.append("g"), gLabels = g.append("g");
@@ -168,14 +165,13 @@ function start(countries, topo, FLAGS, saved) {
     .on("zoom", e => { g.attr("transform", e.transform); zk = e.transform.k; onZoom(); });
   svg.call(zoom).on("dblclick.zoom", null);
   function onZoom() {
-    for (const d of dots) { d.el.setAttribute("r", 3.6 / zk); d.el.style.display = d.size * zk < 9 ? "" : "none"; }
+    for (const d of dots) { d.el.setAttribute("r", (zk < 1.6 ? 2.6 : 3.6) / zk); d.el.style.display = d.size * zk < 9 ? "" : "none"; }
     for (const s of seaLabels) s.el.style("font-size", 13 / zk + "px").style("display", zk > 5 ? "none" : null);
     for (const l of labels) {
       const show = l.ok && l.w * zk > l.n * 7.3 + 10 && l.h * zk > 16;
       l.el.style.display = show ? "" : "none";
       if (show) { l.el.style.fontSize = 10 / zk + "px"; l.el.style.strokeWidth = 2.6 / zk + "px"; }
     }
-    pat.attr("patternTransform", `rotate(45) scale(${1 / zk})`);
     svg.style("touch-action", stacked.matches && zk <= 1.01 ? "pan-y" : "none");
   }
   function layout() {
@@ -185,6 +181,7 @@ function start(countries, topo, FLAGS, saved) {
     Wd = r.width; Hd = r.height;
     svg.attr("viewBox", `0 0 ${Wd} ${Hd}`);
     projection.fitExtent([[4, 4], [Wd - 4, Hd - 4]], {type: "Sphere"});
+    const top = path.bounds({type: "Sphere"})[0][1], centre = projection.translate(); projection.translate([centre[0], centre[1] - (top - 4)]);
     sphere.attr("d", path({type: "Sphere"})); grat.attr("d", path(d3.geoGraticule10()));
     for (const s of allShapes) s.el.setAttribute("d", path(s.f) || "");
     for (const s of seaLabels) { const p = projection([s.lon, s.lat]); s.el.attr("x", p[0]).attr("y", p[1]); }
@@ -246,7 +243,7 @@ function start(countries, topo, FLAGS, saved) {
   const spread = (S, isos) => { const set = new Set(isos); for (const [iso, o] of S.m) if (o.via && set.has(o.via.iso)) set.add(iso); return set; };
   function paint() {
     const S = snap();
-    for (const s of allShapes) { const k = s.iso ? klass(S.m.get(s.iso), S) : -1; s.el.style.fill = colour(k) || "url(#nodata)"; }
+    for (const s of allShapes) { const k = s.iso ? klass(S.m.get(s.iso), S) : -1; s.el.style.fill = colour(k) || "var(--nodata)"; }
     for (const d of dots) d.el.style.fill = colour(klass(S.m.get(d.iso), S)) || "var(--nodata)";
     endTemp();
   }
@@ -369,7 +366,8 @@ function start(countries, topo, FLAGS, saved) {
       hoverHi(sw, members); ramp.append(sw);
     }
     ticks.forEach(([a, b], j) => ramp.append(h("span", {class: "tk num", style: `left:${(j + 1) / n * 100}%`}, h("b", null, a), b)));
-    box.replaceChildren(ttl, h("div", {class: "scale"}, ramp, h("span", {class: "nod"}, h("i"), "No data")), h("p", {class: "note"}, note));
+    ttl.append(h("button", {class: "info", type: "button", "aria-expanded": String(state.note), "aria-label": "How to read this", title: "How to read this", onclick: () => { state.note = !state.note; renderLegend(); }}, "?"));
+    box.replaceChildren(...[ttl, h("div", {class: "scale"}, ramp, h("span", {class: "nod"}, h("i"), "No data")), state.note ? h("p", {class: "note"}, note) : null].filter(Boolean));
   }
 
   /* ---------- small charts ---------- */
@@ -453,6 +451,26 @@ function start(countries, topo, FLAGS, saved) {
     D.id === "mp" ? "Population and GDP: Maddison Project Database 2023, in 2011 international dollars at purchasing power. " : "Population, GDP and indicators: World Bank, World Development Indicators; Taiwan and unpublished years from the IMF. ",
     `Updated ${fmtDate(W.built)}. `, linkBtn("Sources and method", () => openSources()));
 
+  const lucky = () => { const pool = PLACES.filter(c => D.ser(c) && c.iso !== state.sel); select(pool[Math.floor(Math.random() * pool.length)].iso, {force: true}); };
+  function regionRows(S) {
+    const mp = D.id === "mp", regs = (mp ? W.hist.regions : W.regions).map(r => ({name: r.name, pop: r.pop[S.i] != null ? r.pop[S.i] / D.wPop[S.i] * 100 : null, gdp: r.gdp[S.i] != null ? r.gdp[S.i] / D.wGdp[S.i] * 100 : null}))
+      .filter(r => r.pop != null).sort((a, b) => b.pop - a.pop);
+    if (!regs.length) return null;
+    const max = d3.max(regs, r => Math.max(r.pop, r.gdp || 0));
+    const members = name => new Set(ALL.filter(c => mp ? c.h && c.h.reg === name : c.region === name).map(c => c.iso));
+    return [h("h3", null, `By region, ${S.year}`),
+      h("div", {class: "keys"}, h("span", null, h("i", {style: "border-color:var(--people)"}), "Share of the world's people"), h("span", null, h("i", {style: "border-color:var(--output)"}), "Share of its output")),
+      h("div", {class: "regs"}, regs.map(r => {
+        const set = members(r.name);
+        const row = h("button", {class: "reg", type: "button", title: "Show these countries on the map"},
+          h("span", {class: "rn"}, r.name),
+          h("span", {class: "rb"}, h("i", {style: `width:${r.pop / max * 100}%;background:var(--people)`}), h("b", {class: "num"}, fmtShare(r.pop))),
+          h("span", {class: "rb"}, r.gdp != null ? [h("i", {style: `width:${r.gdp / max * 100}%;background:var(--output)`}), h("b", {class: "num"}, fmtShare(r.gdp))] : h("b", {class: "num none"}, "no estimate")));
+        row.onclick = () => { if (stickyHi && stickyHi.region === r.name) stickyHi = null; else { stickyHi = () => set; stickyHi.region = r.name; } endTemp(); renderInsight(); };
+        hoverHi(row, () => set); return row;
+      })),
+      h("p", {class: "cap"}, (mp ? "Maddison's eight regions; Western Offshoots are the United States, Canada, Australia and New Zealand." : "The World Bank's seven regions.") + " Tap a region to light it up on the map.")];
+  }
   function worldPanel(S) {
     const key = state.lens, R = S.rank[key], top = state.dir === "top";
     const list = (top ? R.list : R.list.slice().reverse()).slice(0, 12);
@@ -462,7 +480,7 @@ function start(countries, topo, FLAGS, saved) {
     const color = o => key === "pop" ? "var(--people)" : key === "gdp" ? "var(--output)" : key === "pc" ? "var(--d6)" : o.gr.v < 0 ? "var(--r1)" : "var(--r4)";
     return [
       h("h2", null, `The world in ${S.year}`),
-      h("p", {class: "off"}, "Click any country for its profile, or drag the years to watch the weights shift."),
+      h("p", {class: "off"}, "Tap a country for its profile, drag the years to watch the weights shift, or ", linkBtn("open one at random", lucky), "."),
       h("div", {class: "tiles"},
         tile("People", fmtPop(S.wPop, true), null, spark(D.wPop, D.years, S.i, "var(--people)")),
         tile("Output", fmtUSD(S.wGdp, true), h("em", null, D.units), spark(D.wGdp, D.years, S.i, "var(--output)")),
@@ -475,6 +493,7 @@ function start(countries, topo, FLAGS, saved) {
         h("span", {class: "n num"}, top ? j + 1 : R.list.length - j), flag(o.c), h("span", {class: "nm"}, o.c.name), h("span", {class: "num"}, val(o)),
         h("span", {class: "meter", style: `width:${Math.max(1.5, Math.abs(R.f(o)) / max * 100)}%;background:${color(o)}`}))))) : h("p", {class: "cap"}, "No figures for this year."),
       h("p", {class: "cap"}, `${R.list.length} economies with figures for ${S.year}.` + (S.cover < 0.97 ? ` Together they hold ${Math.round(S.cover * 100)}% of the world's people.` : "") + " The Table view lists them all."),
+      regionRows(S),
       sources()];
   }
 
@@ -528,44 +547,62 @@ function start(countries, topo, FLAGS, saved) {
       tile(`${growthName(S)}${S.prev != null && S.year - S.prev > 1 ? "" : ", " + S.year}`, o.gr ? fmtGr(o.gr.v) : "no data", o.gr ? [`World ${S.wGr != null ? fmtGr(S.wGr) : "n/a"}`, h("br"), rk("gr"), est("gr", o.gr)] : null));
   }
 
+  const TABS = [["overview", "Overview"], ["economy", "Economy"], ["people", "People"], ["facts", "Facts"]];
+  function indicatorGrid(c, names) {
+    const I = c.ind || {}, groups = INDS.filter(([name]) => names.includes(name)).map(([name, rows]) => [name, rows.filter(([k]) => I[k])]).filter(([, rows]) => rows.length);
+    if (!groups.length) return null;
+    return h("div", {class: "inds"}, groups.map(([name, rows]) => [groups.length > 1 ? h("div", {class: "grp"}, name) : null, rows.map(([k, label, f]) => {
+      const p = pctile(k, I[k][0]), wv = W.ind[k], rankNote = k === "hdi" && I[k][2] ? `, ranked ${ordinal(I[k][2])}` : "";
+      return [h("div", {class: "l"}, label, " ", h("small", {class: "num"}, I[k][1] + rankNote)), h("div", {class: "val num"}, f(I[k][0])),
+        h("div", {class: "strip", role: "img", "aria-label": `Higher than ${Math.round(p * 100)}% of economies`, title: `Higher than ${Math.round(p * 100)}% of economies` + (wv ? `. World: ${f(wv[0])}` : "")},
+          wv ? h("span", {class: "w", style: `left:${pctile(k, wv[0]) * 100}%`}) : null, h("span", {class: "d", style: `left:${p * 100}%`}))];
+    })]));
+  }
+  const stripNote = () => h("p", {class: "cap"}, "Each dot places the country among all economies, lowest on the left. The tick marks the world figure.");
+
   function countryPanel(c, S) {
-    const o = S.m.get(c.iso), out = [], has = o && (o.pop || o.gdp);
-    out.push(h("div", {class: "head"}, c.union ? null : flag(c), h("div", null, h("h2", null, c.name), c.official && c.official !== c.name ? h("p", {class: "off"}, c.official) : null),
-      h("button", {class: "btn x", type: "button", onclick: () => select(null)}, "World view")));
-    if (!c.union) out.push(h("div", {class: "chips"}, [c.region || c.sub, c.income && c.income !== "Not classified" ? c.income + " (World Bank)" : null, c.landlocked ? "Landlocked" : null].filter(Boolean).map(t => h("span", {class: "chip"}, t))));
-    if (c.union) out.push(h("p", {class: "callout"}, `A historical unit. Maddison reports it as one until all of its successors have figures of their own, so the atlas draws it on today's borders.`));
-    if (o && o.via) out.push(h("p", {class: "callout"}, `For ${S.year}, Maddison reports today's ${c.name} as part of `, go(o.via.iso, o.via.name), `. The figures below are for ${o.via.name} as a whole.`));
+    const o = S.m.get(c.iso), has = o && (o.pop || o.gdp), I = c.ind || {};
+    const head = h("div", {class: "phead"},
+      h("div", {class: "head"}, c.union ? null : flag(c), h("div", null, h("h2", null, c.name), c.official && c.official !== c.name ? h("p", {class: "off"}, c.official) : null),
+        h("button", {class: "btn x", type: "button", onclick: () => select(null)}, "World view")));
+    const sec = {overview: [], economy: [], people: [], facts: []};
+
+    /* overview */
+    const ov = sec.overview;
+    if (!c.union) ov.push(h("div", {class: "chips"}, [c.region || c.sub, c.income && c.income !== "Not classified" ? c.income + " (World Bank)" : null, c.landlocked ? "Landlocked" : null].filter(Boolean).map(t => h("span", {class: "chip"}, t))));
+    if (c.union) ov.push(h("p", {class: "callout"}, `A historical unit. Maddison reports it as one until all of its successors have figures of their own, so the atlas draws it on today's borders.`));
+    if (o && o.via) ov.push(h("p", {class: "callout"}, `For ${S.year}, Maddison reports today's ${c.name} as part of `, go(o.via.iso, o.via.name), `. The figures below are for ${o.via.name} as a whole.`));
     if (!has) {
-      out.push(h("p", {class: "callout"}, !D.ser(c) ? (D.id === "mp" ? "The Maddison database has no estimates for this place. Switch to Since 1960 for World Bank figures." : "The World Bank publishes no separate population or GDP figures for this territory, so it is hatched on the map.")
+      ov.push(h("p", {class: "callout"}, !D.ser(c) ? (D.id === "mp" ? "The Maddison database has no estimates for this place. Switch to the period since 1960 for World Bank figures." : "The World Bank publishes no separate population or GDP figures for this territory.")
         : c.union ? `Not shown as a unit in ${S.year}: its successor states have their own figures.` : `No figures for ${S.year}. Other years are in the chart below.`));
-    } else out.push(figureTiles(c, o, S));
+    } else ov.push(figureTiles(c, o, S));
     if (D.ser(c)) {
       const chart = shareChart(c);
-      if (chart) out.push(h("h3", null, "Its weight in the world"), chart, h("p", {class: "cap"}, "When the output line sits above the people line, the country is richer than the world average. Click the chart to jump to a year."));
+      if (chart) ov.push(h("h3", null, "Its weight in the world"), chart, h("p", {class: "cap"}, "When the output line sits above the people line, the country is richer than the world average. Tap the chart to jump to a year."));
     }
-    if (has && !o.via) { const pv = perspective(c, o, S); if (pv.length) out.push(h("h3", null, `In perspective, ${S.year}`), h("ul", {class: "persp"}, pv)); }
+    if (has && !o.via) { const pv = perspective(c, o, S); if (pv.length) ov.push(h("h3", null, `In perspective, ${S.year}`), h("ul", {class: "persp"}, pv)); }
     if (c.union) {
-      out.push(h("h3", null, "Shown on the territory of"), h("div", {class: "chips", style: "margin-top:0"}, c.members.filter(m => byIso.has(m)).map(m => h("button", {class: "chip", type: "button", onclick: () => select(m, {force: true})}, flag(byIso.get(m), "sm"), byIso.get(m).name))));
-      out.push(h("h3", null, "Read further"), h("ul", {class: "links"}, h("li", null, h("a", {href: "https://en.wikipedia.org/wiki/" + c.wiki, target: "_blank", rel: "noopener"}, "Wikipedia"), h("span", null, " · history and background"))));
-      out.push(sources()); return out;
+      ov.push(h("h3", null, "Shown on the territory of"), h("div", {class: "chips", style: "margin-top:0"}, c.members.filter(m => byIso.has(m)).map(m => h("button", {class: "chip", type: "button", onclick: () => select(m, {force: true})}, flag(byIso.get(m), "sm"), byIso.get(m).name))));
+      ov.push(h("h3", null, "Read further"), h("ul", {class: "links"}, h("li", null, h("a", {href: "https://en.wikipedia.org/wiki/" + c.wiki, target: "_blank", rel: "noopener"}, "Wikipedia"), h("span", null, " · history and background"))));
+      return [head, ...ov, sources()];
     }
-    const oc = outlookChart(c);
-    if (oc) out.push(h("h3", null, "Growth, and what the IMF expects"), oc, h("p", {class: "cap"}, `Real GDP growth. Solid bars are outcomes to ${W.years[1]}; outlined bars are IMF projections.`));
-    const I = c.ind || {}, groups = INDS.map(([name, rows]) => [name, rows.filter(([k]) => I[k])]).filter(([, rows]) => rows.length);
-    if (groups.length) {
-      out.push(h("h3", null, "Economy and society, latest figures"), h("div", {class: "inds"}, groups.map(([name, rows]) => [h("div", {class: "grp"}, name), rows.map(([k, label, f]) => {
-        const p = pctile(k, I[k][0]), wv = W.ind[k], rankNote = k === "hdi" && I[k][2] ? `, ranked ${ordinal(I[k][2])}` : "";
-        return [h("div", {class: "l"}, label, " ", h("small", {class: "num"}, I[k][1] + rankNote)), h("div", {class: "val num"}, f(I[k][0])),
-          h("div", {class: "strip", role: "img", "aria-label": `Higher than ${Math.round(p * 100)}% of economies`, title: `Higher than ${Math.round(p * 100)}% of economies` + (wv ? `. World: ${f(wv[0])}` : "")},
-            wv ? h("span", {class: "w", style: `left:${pctile(k, wv[0]) * 100}%`}) : null, h("span", {class: "d", style: `left:${p * 100}%`}))];
-      })])), h("p", {class: "cap"}, "Each dot places the country among all economies, lowest on the left. The tick marks the world figure."));
-    }
+
+    /* economy */
+    const oc = outlookChart(c), eco = indicatorGrid(c, ["Economy"]);
+    if (oc) sec.economy.push(h("h3", null, "Growth, and what the IMF expects"), oc, h("p", {class: "cap"}, `Real GDP growth. Solid bars are outcomes to ${W.years[1]}; outlined bars are IMF projections.`));
+    if (eco) sec.economy.push(h("h3", null, "Latest figures"), eco, stripNote());
     if (I.agr && I.ind && I.srv) {
       const parts = [["Agriculture", I.agr[0], "var(--s3)"], ["Industry", I.ind[0], "var(--s2)"], ["Services", I.srv[0], "var(--s1)"]];
-      out.push(h("h3", null, `What the economy is made of, ${I.srv[1]}`), h("div", {class: "mix", role: "img", "aria-label": parts.map(p => `${p[0]} ${p[1].toFixed(0)}%`).join(", ")}, parts.map(p => h("i", {style: `flex:${p[1]} 0 0;background:${p[2]}`}))),
+      sec.economy.push(h("h3", null, `What the economy is made of, ${I.srv[1]}`), h("div", {class: "mix", role: "img", "aria-label": parts.map(p => `${p[0]} ${p[1].toFixed(0)}%`).join(", ")}, parts.map(p => h("i", {style: `flex:${p[1]} 0 0;background:${p[2]}`}))),
         h("div", {class: "mixk"}, parts.map(p => h("span", null, h("i", {style: `background:${p[2]}`}), p[0], " ", h("b", {class: "num", style: "color:var(--ink);font-weight:500"}, sig(p[1], 2) + "%")))),
         h("p", {class: "cap"}, "Share of GDP by value added. Taxes and subsidies make up the rest."));
     }
+
+    /* people */
+    const ppl = indicatorGrid(c, ["People", "State and environment"]);
+    if (ppl) sec.people.push(h("h3", null, "Latest figures"), ppl, stripNote());
+
+    /* facts */
     const latest = c.pop ? c.pop[c.pop.length - 1] : null, dens = latest && I.land ? latest / I.land[0] : null, area = I.surf ? I.surf[0] : c.area;
     const facts = [
       ["Capital", c.capital], ["Area", area ? nf(Math.round(area)) + " km²" : null], ["Density", dens ? sig(dens, 3) + " people per km² of land" : null],
@@ -574,10 +611,10 @@ function start(countries, topo, FLAGS, saved) {
       ["Head of state", c.hos], ["Head of government", c.hog],
       ["United Nations", c.un === "member" ? "Member state" : c.un === "observer" ? "Observer state" : null],
       ["Drives on the", c.drive], ["Calling code", c.idd], ["Web domain", c.tld]].filter(f => f[1]);
-    if (facts.length) out.push(h("h3", null, "Facts"), h("dl", {class: "facts"}, facts.map(([k, v]) => [h("dt", null, k), h("dd", null, v)])),
+    if (facts.length) sec.facts.push(h("dl", {class: "facts", style: "margin-top:16px"}, facts.map(([k, v]) => [h("dt", null, k), h("dd", null, v)])),
       c.hos && F.leaders_list ? h("p", {class: "cap"}, `Leaders as listed by UN Protocol on ${fmtDate(F.leaders_list)}.`) : null);
     const nb = (c.borders || []).filter(b => byIso.has(b));
-    out.push(h("h3", null, nb.length ? `Neighbours (${nb.length})` : "Neighbours"), nb.length ? h("div", {class: "chips", style: "margin-top:0"}, nb.map(b => h("button", {class: "chip", type: "button", onclick: () => select(b, {force: true})}, flag(byIso.get(b), "sm"), byIso.get(b).name))) : h("p", {class: "cap", style: "margin:0"}, "No land borders."));
+    sec.facts.push(h("h3", null, nb.length ? `Neighbours (${nb.length})` : "Neighbours"), nb.length ? h("div", {class: "chips", style: "margin-top:0"}, nb.map(b => h("button", {class: "chip", type: "button", onclick: () => select(b, {force: true})}, flag(byIso.get(b), "sm"), byIso.get(b).name))) : h("p", {class: "cap", style: "margin:0"}, "No land borders."));
     const L = [], wp = t => "https://en.wikipedia.org/wiki/" + encodeURIComponent(t).replace(/%2F/g, "/");
     if (c.wiki) L.push([wp(c.wiki), "Wikipedia", "history, politics and geography"]);
     if (c.econ) L.push([wp(c.econ), "Wikipedia: " + c.econ.replace(/_/g, " "), "sectors, trade and policy"]);
@@ -587,9 +624,11 @@ function start(countries, topo, FLAGS, saved) {
     if (c.independent && c.pop) L.push([`https://oec.world/en/profile/country/${c.iso.toLowerCase()}`, "Observatory of Economic Complexity", "what it exports and to whom"]);
     if (c.voy) L.push(["https://en.wikivoyage.org/wiki/" + encodeURIComponent(c.voy), "Wikivoyage", "a traveller's guide"]);
     if (c.lat != null) L.push([`https://www.openstreetmap.org/#map=${c.area && c.area < 5000 ? 10 : c.area && c.area < 200000 ? 7 : 5}/${c.lat}/${c.lng}`, "OpenStreetMap", "the detailed map"]);
-    if (L.length) out.push(h("h3", null, "Read further"), h("ul", {class: "links"}, L.map(([u, t, d]) => h("li", null, h("a", {href: u, target: "_blank", rel: "noopener"}, t), h("span", null, " · " + d)))));
-    out.push(sources());
-    return out;
+    if (L.length) sec.facts.push(h("h3", null, "Read further"), h("ul", {class: "links"}, L.map(([u, t, d]) => h("li", null, h("a", {href: u, target: "_blank", rel: "noopener"}, t), h("span", null, " · " + d)))));
+
+    const avail = TABS.filter(([k]) => sec[k].length), tab = sec[state.tab] && sec[state.tab].length ? state.tab : avail[0][0];
+    if (avail.length > 1) head.append(h("div", {class: "tabs", role: "tablist"}, avail.map(([k, label]) => h("button", {type: "button", role: "tab", "aria-selected": String(k === tab), onclick: () => { state.tab = k; renderPanel(); $("#panel").scrollTop = 0; }}, label))));
+    return [head, ...sec[tab], sources()];
   }
   function renderPanel() {
     const S = snap(), c = state.sel && byIso.get(state.sel), panel = $("#panel");
@@ -644,10 +683,14 @@ function start(countries, topo, FLAGS, saved) {
       ...XT.map(([v, lab], j) => sv("g", null, sv("line", {class: v === 1 ? "mid" : "gl", x1: x(v), x2: x(v), y1: m.t, y2: ht - m.b}), j % every === 0 || v === 1 ? sv("text", {x: x(v), y: ht - m.b + 14, "text-anchor": "middle"}, lab) : null)),
       sv("text", {class: "axis-title", x: (m.l + w - m.r) / 2, y: ht - 6, "text-anchor": "middle"}, `GDP per person relative to the world average of ${fmtPc(S.wPc)}, log scale`),
       sv("text", {class: "axis-title", x: 4, y: 12, "text-anchor": "start"}, "Life expectancy, years"),
-      world != null ? sv("g", null, sv("line", {class: "mid", x1: m.l, x2: w - m.r, y1: y(world), y2: y(world)}), sv("text", {x: w - m.r, y: y(world) - 4, "text-anchor": "end"}, `World ${world.toFixed(1)}`)) : sv("g"));
+      world != null ? sv("g", null, sv("line", {class: "mid", x1: m.l, x2: w - m.r, y1: y(world), y2: y(world)}), sv("text", {x: w - m.r, y: y(world) - 4, "text-anchor": "end"}, `World ${world.toFixed(1)}`)) : sv("g"),
+      sv("g", {class: "sizekey"}, [10, 1].map(p => sv("circle", {cx: w - m.r - rad(10) - 4, cy: ht - m.b - 8 - rad(p), r: rad(p)})),
+        sv("text", {x: w - m.r - 2 * rad(10) - 12, y: ht - m.b - 8 - 2 * rad(10) + 10, "text-anchor": "end"}, "10% of the world's people"),
+        sv("text", {x: w - m.r - 2 * rad(10) - 12, y: ht - m.b - 10, "text-anchor": "end"}, "1%")));
     const items = new Map();
     for (const o of S.ents) { if (o.c.union || o.rel == null || !o.pop) continue; const life = leAt(o.c, S.year); if (life != null) items.set(o.c.iso, {o, life}); }
     const top = new Set([...items.values()].sort((a, b) => b.o.pop.v - a.o.pop.v).slice(0, w < 560 ? 5 : 9).map(d => d.o.c.iso));
+    const boxes = [];
     for (const [iso, el] of bub) {
       const d = items.get(iso), label = bubName.get(iso);
       if (!d) { el.style.display = "none"; label.style.display = "none"; continue; }
@@ -655,7 +698,12 @@ function start(countries, topo, FLAGS, saved) {
       el.style.display = ""; el.style.transform = `translate(${x(d.o.rel)}px,${y(d.life)}px)`;
       el.firstChild.setAttribute("r", R); el.firstChild.style.fill = colour(klass(d.o, S)) || "var(--nodata)";
       label.style.display = show ? "" : "none";
-      if (show) { label.style.transform = `translate(${x(d.o.rel)}px,${y(d.life)}px)`; label.setAttribute("x", inside ? 0 : R + 4); label.setAttribute("text-anchor", inside ? "middle" : "start"); }
+      if (show) { label.style.transform = `translate(${x(d.o.rel)}px,${y(d.life)}px)`; label.setAttribute("x", inside ? 0 : R + 4); label.setAttribute("text-anchor", inside ? "middle" : "start");
+        const tw = label.textContent.length * 7.4, x0 = x(d.o.rel) + (inside ? -tw / 2 : R + 4); boxes.push({iso, label, pop: d.o.pop.v, x0, x1: x0 + tw, y0: y(d.life) - 9, y1: y(d.life) + 9}); }
+    }
+    const kept = [];
+    for (const b of boxes.sort((a, c) => (c.iso === state.sel) - (a.iso === state.sel) || c.pop - a.pop)) {
+      if (kept.some(k => b.x0 < k.x1 + 2 && b.x1 > k.x0 - 2 && b.y0 < k.y1 && b.y1 > k.y0)) b.label.style.display = "none"; else kept.push(b);
     }
     bEmpty.attr("x", w / 2).attr("y", ht / 2).text(items.size ? "" : S.year < W.years[0] ? `Life expectancy figures begin in ${W.years[0]}. Move the slider forward to see the bubbles.` : `No figures to plot for ${S.year}.`);
     const c = state.sel && byIso.get(state.sel), pts = [];
@@ -687,7 +735,7 @@ function start(countries, topo, FLAGS, saved) {
   function refresh() {
     if (stickyHi && stickyHi.set) stickyHi = null;
     cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => { paint(); renderInsight(); renderLegend(); renderPanel(); if (state.view === "table") renderTable(); if (state.view === "bubbles") renderBubbles(); });
+    raf = requestAnimationFrame(() => { paint(); renderInsight(); renderLegend(); renderPanel(); if (state.view === "table") renderTable(); if (state.view === "bubbles") renderBubbles(); writeHash(); });
   }
   function select(iso, opts = {}) {
     if (iso && !byIso.has(iso)) return;
@@ -715,14 +763,13 @@ function start(countries, topo, FLAGS, saved) {
     $("#colmap").classList.toggle("table", v === "table"); $("#tablebox").hidden = v !== "table";
     $("#map").toggleAttribute("hidden", v !== "map"); $("#bubbles").toggleAttribute("hidden", v !== "bubbles"); $("#zoomer").hidden = v !== "map";
     mapbox.classList.toggle("tall", v === "bubbles"); tip.hidden = true;
-    renderInsight();
+    renderInsight(); writeHash();
     if (v === "table") renderTable(); else requestAnimationFrame(() => { if (v === "map") layout(); else renderBubbles(); });
   }
   $("#lens").addEventListener("click", e => { const b = e.target.closest("button[data-lens]"); if (b) setLens(b.dataset.lens); });
   $("#era").addEventListener("click", e => { const b = e.target.closest("button[data-ds]"); if (b) setDs(b.dataset.ds); });
   for (const b of $$("[data-view]")) b.onclick = () => setView(b.dataset.view);
   $("#yr").addEventListener("input", e => { play(false); setYear(+e.target.value); });
-  $("#lucky").onclick = () => { const pool = PLACES.filter(c => D.ser(c) && c.iso !== state.sel); select(pool[Math.floor(Math.random() * pool.length)].iso, {force: true}); };
   let timer = null;
   function play(on) {
     clearInterval(timer); timer = null;
@@ -730,7 +777,30 @@ function start(countries, topo, FLAGS, saved) {
     const b = $("#play"); b.textContent = on ? "Pause" : "Play"; b.setAttribute("aria-pressed", String(!!on));
   }
   $("#play").onclick = () => play(!timer);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && state.sel && document.activeElement !== $("#q") && !dlg.open) select(null); });
+  document.addEventListener("keydown", e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (e.key === "Escape" && state.sel && document.activeElement !== $("#q") && !dlg.open) select(null);
+    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !typing && !dlg.open && !e.metaKey && !e.ctrlKey && !e.altKey) { play(false); setYear(state.i + (e.key === "ArrowRight" ? 1 : -1)); }
+  });
+  /* the address remembers what is on screen, e.g. #deu-2025-gdp-wb-map, so a link reopens the same view */
+  function writeHash() {
+    const tag = [state.sel ? state.sel.toLowerCase() : "world", D.years[state.i], state.lens, state.ds, state.view].join("-");
+    try { if (location.hash !== "#" + tag) history.replaceState(null, "", "#" + tag); } catch (e) { /* some viewers do not allow it */ }
+  }
+  function readHash() {
+    const parts = location.hash.slice(1).toLowerCase().split("-"); if (parts.length < 2) return;
+    let sel = state.sel, year = null, lens = state.lens, ds = state.ds, view = state.view;
+    for (const t of parts) {
+      if (["pop", "gdp", "pc", "gr"].includes(t)) lens = t; else if (t === "wb" || t === "mp") ds = t; else if (["map", "bubbles", "table"].includes(t)) view = t;
+      else if (/^\d{4}$/.test(t)) year = +t; else if (t === "world") sel = null; else if (byIso.has(t.toUpperCase())) sel = t.toUpperCase();
+    }
+    if (ds !== state.ds) setDs(ds);
+    if (lens !== state.lens) setLens(lens);
+    if (year != null) setYear(nearest(D.years, year));
+    if (sel !== state.sel && !(sel && byIso.get(sel).union && state.ds === "wb")) select(sel, {force: true});
+    if (view !== state.view) setView(view);
+  }
+  window.addEventListener("hashchange", readHash);
 
   /* ---------- search ---------- */
   const q = $("#q"), ql = $("#qlist"); let hits = [], active = 0;
@@ -757,6 +827,7 @@ function start(countries, topo, FLAGS, saved) {
   for (const b of $$("#era button")) b.setAttribute("aria-pressed", String(b.dataset.ds === state.ds));
   layout(); renderInsight(); renderLegend(); renderPanel();
   if (state.view !== "map") setView(state.view);
+  if (location.hash.length > 1) readHash();
   let rt = 0, lastW = mapbox.clientWidth, lastH = mapbox.clientHeight;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => {
     if (state.view === "table") return;
