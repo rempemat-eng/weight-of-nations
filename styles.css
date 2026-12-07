@@ -434,3 +434,42 @@ dialog::backdrop{background:rgba(10,15,20,.45)}
 .legend .ttl .seg button{white-space:normal;text-align:left}
 @media (max-width:420px){.ramp .tk{font-size:10px}}
 .tile .v .yr{font-size:.55em;font-weight:400;color:var(--ink3)}
+
+/* ================= the antique style: a globe of parchment and ink =================
+   Switched on by data-style="antique" on <html> (see setStyle() in app.js). Everything it changes is in this block:
+   the colour ramps (always light to dark, like ink on paper, in both themes), the stage, lines, lettering and ornaments. */
+.stylebtn{display:none;position:absolute;right:12px;bottom:12px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(14,20,32,.8);color:#fff;font-size:12.5px;line-height:1.3}
+.stylebtn:hover{border-color:rgba(255,255,255,.55)}
+.mapbox.space .stylebtn{display:block}
+.rose{display:none;pointer-events:none}
+:root[data-style="antique"]{
+  --p0:oklch(.9 .028 40);--p1:oklch(.83 .05 32);--p2:oklch(.75 .075 28);--p3:oklch(.66 .095 25);--p4:oklch(.57 .11 22);--p5:oklch(.47 .11 20);--p6:oklch(.36 .09 18);
+  --g0:oklch(.9 .03 105);--g1:oklch(.83 .05 110);--g2:oklch(.75 .068 115);--g3:oklch(.66 .082 120);--g4:oklch(.57 .088 125);--g5:oklch(.47 .082 130);--g6:oklch(.36 .068 135);
+  --m0:oklch(.91 .045 92);--m1:oklch(.85 .078 88);--m2:oklch(.77 .105 82);--m3:oklch(.68 .12 74);--m4:oklch(.58 .12 64);--m5:oklch(.48 .105 55);--m6:oklch(.36 .08 48);
+  --b0:oklch(.9 .016 230);--b1:oklch(.83 .03 232);--b2:oklch(.75 .045 235);--b3:oklch(.66 .058 238);--b4:oklch(.57 .068 240);--b5:oklch(.47 .068 243);--b6:oklch(.36 .058 245);
+  --d0:oklch(.42 .1 35);--d1:oklch(.56 .11 45);--d2:oklch(.7 .1 60);--d3:oklch(.84 .06 80);--d4:oklch(.85 .035 195);--d5:oklch(.71 .058 208);--d6:oklch(.57 .072 222);--d7:oklch(.42 .072 236);
+  --r0:oklch(.45 .12 28);--r1:oklch(.62 .11 35);--r2:oklch(.8 .07 50);--r3:oklch(.84 .035 195);--r4:oklch(.66 .062 215);--r5:oklch(.47 .072 236);
+  --nodata:#cdc5b3;--same:oklch(.9 .02 95);--people:oklch(.6 .11 22);--output:oklch(.6 .088 125);
+  --edge-d:rgba(74,48,20,.72);--edge-l:rgba(250,238,205,.62);--mark-d:#2b1a08;--mark-l:#fff6dc;--halo-l:rgba(250,240,212,.78);--halo-d:rgba(43,26,8,.7);
+}
+:root[data-style="antique"] .mapbox.space{--sea:#f0e2b4}
+:root[data-style="antique"] .stars{background-image:radial-gradient(95% 85% at 50% 38%,#fcfaf4,#e8e0cf)!important;background-size:auto!important;box-shadow:inset 0 0 0 1px rgba(90,61,24,.18)}
+:root[data-style="antique"] .stars::after{display:none}
+@media (prefers-color-scheme:dark){:root[data-style="antique"]:not([data-theme="light"]) .stars{background-image:radial-gradient(95% 85% at 50% 38%,#3b2d1f,#130e09)!important;box-shadow:inset 0 0 0 1px rgba(250,238,205,.08)}}
+:root[data-style="antique"][data-theme="dark"] .stars{background-image:radial-gradient(95% 85% at 50% 38%,#3b2d1f,#130e09)!important}
+:root[data-style="antique"] .mapbox.space #map .sphere{stroke:#5a3d18;stroke-width:1.4}
+:root[data-style="antique"] .grat{stroke:#6b4a1e;stroke-width:.6;stroke-dasharray:5 4;opacity:.42}
+:root[data-style="antique"] #gShade .s0{stop-color:#fffbe8;stop-opacity:.5}
+:root[data-style="antique"] #gShade .s2{stop-color:#3b2508;stop-opacity:.42}
+:root[data-style="antique"] .mapbox.space #gHalo .h0{stop-color:#000;stop-opacity:.22}
+:root[data-style="antique"] .mapbox.space #gHalo .h1{stop-color:#000;stop-opacity:0}
+:root[data-style="antique"] .clabel{font-family:var(--display);font-weight:600;letter-spacing:.11em}
+:root[data-style="antique"] .ocean{font-style:normal;font-weight:500;text-transform:uppercase;letter-spacing:.2em;fill:#6b4a1e}
+:root[data-style="antique"] .dot{stroke:#5a3d18}
+:root[data-style="antique"] .rose{display:block;opacity:.85}
+.rose .rr{fill:none;stroke:#5a3d18;stroke-width:.45}
+.rose .rp{fill:#5a3d18;stroke:#f0e2b4;stroke-width:.22}
+.rose .rc{fill:#f0e2b4;stroke:#5a3d18;stroke-width:.4}
+.rose .rn{font:600 3.6px var(--display);fill:#5a3d18;text-anchor:middle}
+:root[data-style="antique"] .mapbox.space .zoomer button,:root[data-style="antique"] .stylebtn{background:rgba(58,40,20,.86);border-color:rgba(250,238,205,.3);color:#fbf0d2}
+:root[data-style="antique"] .mapbox.space .maphint{background:rgba(58,40,20,.9);color:#fbf0d2}

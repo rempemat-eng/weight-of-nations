@@ -69,6 +69,32 @@ with sync_playwright() as p:                                                    
         seen = pg.evaluate('document.querySelectorAll("#tablebox th")[2].getBoundingClientRect().right <= document.documentElement.clientWidth')  # and be on screen
         if not seen:                                                                  # it is cut off
             issues.append(f'{scheme}: the sorted column is off screen')
+        pg.evaluate('location.hash = "#world-2025-pc-wb-globe"')                      # the globe, for the antique style
+        pg.wait_for_timeout(500)                                                      # let it settle
+        pg.tap('#styleBtn')                                                           # switch to the antique look
+        pg.wait_for_timeout(700)                                                      # let it repaint
+        look = pg.evaluate("""() => ({style: document.documentElement.dataset.style,
+            roses: [...document.querySelectorAll('#map .rose')].filter(e => getComputedStyle(e).display !== 'none').length,
+            sky: getComputedStyle(document.querySelector('#stars')).backgroundImage.slice(0, 15),
+            button: document.querySelector('#styleBtn').textContent})""")              # what the page looks like now
+        if look['style'] != 'antique' or look['roses'] != 3 or not look['sky'].startswith('radial-gradient') or look['button'] != 'Modern look':
+            issues.append(f'{scheme}: antique style not applied: {look}')              # every part of the style must be on
+        for lens in ('pop', 'pc', 'gr', 'life', 'hdi', 'forest'):                      # every antique ramp
+            for view in ('map', 'globe'):                                             # both map views
+                pg.evaluate(f'location.hash = "#world-2025-{lens}-wb-{view}"')        # open that combination
+                pg.wait_for_timeout(450)                                              # let colours settle
+                got = pg.evaluate(CONTRAST)                                           # the weakest border on screen
+                if got['worst'] < 1.35:                                               # borders must stand out here too
+                    issues.append(f'{scheme} antique {lens} {view}: border contrast {got["worst"]:.2f} at {got["where"]}')
+        pg.reload()                                                                   # the choice must survive a reload
+        pg.wait_for_selector('#lensMore')                                             # wait for the app
+        if pg.evaluate('document.documentElement.dataset.style') != 'antique':        # read back from the browser's storage
+            issues.append(f'{scheme}: the antique style was not remembered')
+        pg.tap('#styleBtn')                                                           # back to the modern look
+        pg.wait_for_timeout(500)                                                      # let it repaint
+        back = pg.evaluate("[document.documentElement.dataset.style || '', getComputedStyle(document.querySelector('#stars')).backgroundImage.slice(0, 4)]")  # style and sky
+        if back != ['', 'url(']:                                                      # the attribute is gone and the stars are back
+            issues.append(f'{scheme}: switching back left {back}')
         ctx.close()                                                                   # close this browser profile
     ctx = b.new_context(viewport={'width': 320, 'height': 640}, reduced_motion='reduce', has_touch=True, is_mobile=True)  # the narrowest phone
     pg = ctx.new_page()                                                               # one tab

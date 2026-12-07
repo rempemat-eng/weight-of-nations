@@ -3,6 +3,7 @@
 An interactive atlas of where the world's people live and where its output is made, country by country, from 1820 to today. It is a plain static web app: one HTML page, one stylesheet, one script and three data files. There is nothing to build.
 
 - **Map**, **Globe**, **Bubbles** and **Table** views of population, GDP, GDP per person, buying power and growth, shown on a night-sky stage; the globe turns with one finger and zooms with a pinch
+- **Two looks**: the modern night-sky stage, or an antique desk globe with parchment seas, muted inks, serif lettering and compass roses; one button on the map switches, and the choice is remembered
 - **More indicators**: a menu next to the main buttons colours the map by life expectancy, child mortality, births per woman, ageing, city living, population density, the Human Development Index, internet use, access to electricity, women in parliament, CO₂ per person, forest cover or renewable energy, each with its ranking, world figure and history since 1960 where the series goes back that far
 - **Buying power**: GDP per person at purchasing power parity, so incomes are compared at the prices people pay at home; each profile says how much cheaper or dearer the country is than the United States
 - **Time zones** button: the current time in every country, coloured by how far its clock is from yours, with the night side of the planet shaded and the point where the sun is overhead

@@ -11,7 +11,7 @@
 
    Sections, in order (search for the name between dashes):
      small helpers | numbers and words | data access | the indicators | map | globe | highlighting | tooltip |
-     regions within a country | fun facts | more indicators | estimates | time zones | fresh figures | trade | legend | small charts |
+     regions within a country | fun facts | style | more indicators | estimates | time zones | fresh figures | trade | legend | small charts |
      panel | table | bubbles | sources dialog | state changes | search | go */
 (function () {
 "use strict";
@@ -110,7 +110,9 @@ function start(countries, topo, FLAGS, saved) {
   state.i = Number.isFinite(saved.year) ? nearest(D.years, saved.year) : D.years.length - 1;
   if (saved.sel && byIso.has(saved.sel) && !(byIso.get(saved.sel).union && state.ds === "wb")) state.sel = saved.sel;
   if (["map", "globe", "bubbles", "table"].includes(saved.view)) state.view = saved.view;
-  window.claude?.hot?.snapshot?.(() => ({ds: state.ds, year: D.years[state.i], lens: state.lens, sel: state.sel, view: state.view}));
+  try { state.style = saved.style || localStorage.getItem("won-style") || "modern"; } catch (e) { state.style = saved.style || "modern"; }
+  if (state.style !== "antique") state.style = "modern";
+  window.claude?.hot?.snapshot?.(() => ({ds: state.ds, year: D.years[state.i], lens: state.lens, sel: state.sel, view: state.view, style: state.style}));
   $("#tagline").textContent = `Where the world's people live and where its output is made, country by country, ${HY[0]} to ${W.years[1]}`;
 
   /* ---------- data access ---------- */
@@ -282,6 +284,13 @@ function start(countries, topo, FLAGS, saved) {
   const sphere = g.append("path").attr("class", "sphere"), grat = g.append("path").attr("class", "grat");
   const gLand = g.append("g"), gReg = g.append("g"), gDots = g.append("g"), gSea = g.append("g"), gLabels = g.append("g");
   const shade = g.append("circle").attr("class", "shade").attr("fill", "url(#gShade)");
+  /* the antique style's compass roses: drawn once in their own small units, then moved and scaled with the map (styles.css shows them only in that style) */
+  const roseMarkup = (() => {
+    let s = '<circle r="10.5" class="rr"/><circle r="8.2" class="rr"/>';
+    for (const [every, len, w] of [[1, 4.2, .8], [2, 7, 1.3], [4, 10, 1.7]]) for (let k = 0; k < 16; k += every) s += `<path class="rp" transform="rotate(${k * 22.5})" d="M0,${-len}L${w},0L0,${len * .12}L${-w},0Z"/>`;
+    return s + '<circle r="1.3" class="rc"/><text class="rn" y="-12">N</text>';
+  })();
+  const roses = [[-150, 42], [-22, -42], [88, -45]].map(ll => ({ll, el: gSea.append("g").attr("class", "rose").html(roseMarkup).node()}));
   const OCEANS = [["Pacific Ocean", -128, -18], ["Pacific Ocean", 162, 22], ["Atlantic Ocean", -40, 30], ["Atlantic Ocean", -14, -24], ["Indian Ocean", 78, -26], ["Southern Ocean", 40, -58]];
   const seaLabels = OCEANS.map(([t, lon, lat]) => ({lon, lat, el: gSea.append("text").attr("class", "ocean").text(t)}));
   const allShapes = [], mainPoly = new Map(), shapesOf = new Map();
@@ -360,7 +369,12 @@ function start(countries, topo, FLAGS, saved) {
     starShift(-rot[0] * 1.2, rot[1] * 1.2);
     for (const d of dots) { const on = d.ang * R < 5.5 && near(d.ll, 1.2); d.el.style.display = on ? "" : "none"; if (on) { const q = orb(d.ll); d.el.setAttribute("cx", q[0]); d.el.setAttribute("cy", q[1]); } }
     for (const l of labels) { const s = geo.get(l.iso), on = !!s && s.ok && s.w * R > l.n * 7.3 + 10 && s.h * R > 16 && near(s.ll, 1.1); l.el.style.display = on ? "" : "none"; if (on) { const q = orb(s.ll); l.el.setAttribute("x", q[0]); l.el.setAttribute("y", q[1]); } }
-    for (const s of seaLabels) { const on = gk < 4 && near([s.lon, s.lat], 1); s.el.style("display", on ? null : "none"); if (on) { const q = orb([s.lon, s.lat]); s.el.attr("x", q[0]).attr("y", q[1]); } }
+    /* the antique lettering is widely spaced, so ocean names are kept away from the globe's edge and sized to the globe */
+    const old = state.style === "antique";
+    for (const s of seaLabels) { const on = gk < 4 && near([s.lon, s.lat], old ? .55 : 1); s.el.style("display", on ? null : "none").style("font-size", (old ? Math.max(7.5, Math.min(13, R / 24)) : 13) + "px"); if (on) { const q = orb([s.lon, s.lat]); s.el.attr("x", q[0]).attr("y", q[1]); } }
+    if (old) {
+      for (const o of roses) { const on = near(o.ll, 1.15); o.el.style.visibility = on ? "" : "hidden"; if (on) { const q = orb(o.ll); o.el.setAttribute("transform", `translate(${q[0]},${q[1]}) scale(${R / 95})`); } }
+    }
     svg.node().__drawMs = performance.now() - t0; svg.node().__light = light;
   }
   const queueGlobe = fast => { gFast = fast; if (!gRaf) gRaf = requestAnimationFrame(() => { gRaf = 0; drawGlobe(gFast); }); };
@@ -434,6 +448,7 @@ function start(countries, topo, FLAGS, saved) {
     for (const s of allShapes) s.el.setAttribute("d", path(s.f) || "");
     syncLayers(); drawRegions(); drawFlows(); setPings(); drawNight();
     for (const s of seaLabels) { const p = projection([s.lon, s.lat]); s.el.attr("x", p[0]).attr("y", p[1]); }
+    for (const o of roses) { const p = projection(o.ll); o.el.style.visibility = ""; o.el.setAttribute("transform", `translate(${p[0]},${p[1]}) scale(${Wd / 620})`); }
     gDots.selectAll("*").remove(); dots.length = 0;
     for (const c of PLACES) {
       if (!c.pop && !c.h) continue;
@@ -778,6 +793,18 @@ function start(countries, topo, FLAGS, saved) {
   }
   const showFact = () => { renderInsight(); setPings(); };
   $("#fact").onclick = nextFact;
+
+  /* ---------- style: the modern night-sky look, or an antique desk globe ---------- */
+  function setStyle(v, quiet) {
+    state.style = v; const antique = v === "antique";
+    if (antique) document.documentElement.dataset.style = "antique"; else delete document.documentElement.dataset.style;
+    $("#styleBtn").setAttribute("aria-pressed", String(antique)); $("#styleBtn").textContent = antique ? "Modern look" : "Antique look";
+    try { localStorage.setItem("won-style", v); } catch (e) {}
+    lightFill.clear();
+    if (!quiet) { if (mode === "globe") drawGlobe(false); refresh(); }
+  }
+  $("#styleBtn").onclick = () => setStyle(state.style === "antique" ? "modern" : "antique");
+  setStyle(state.style, true);
 
   /* ---------- more indicators: everything in data/indicators.json becomes a lens (see sources/indicators.json) ---------- */
   const fmtM = (q, v) => nf(v, q.dec) + (q.unit === "%" ? "%" : q.unit ? " " + q.unit : "");

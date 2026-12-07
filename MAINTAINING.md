@@ -46,6 +46,7 @@ The tests need `pip install -r tests/requirements.txt` and `python3 -m playwrigh
 | add a whole new data set | Write `scripts/build_<name>.py` with a `build()` and a `check()` like the others; add one line to `STEPS` in `scripts/refresh.py`; add the file to `OWN` in `sw.js`; load it in `app.js` |
 | fix a country whose capital keeps a different clock from the rest of it | `MAIN` in `scripts/build_timezones.py`. The script stops with a clear message if a country with several clock times is missing there |
 | colour a shape on the map | Call `tint(element, fill)` in `app.js`, never set the fill directly. It also picks a border, outline and label colour that contrast with the fill, so borders and names stay visible on every ramp in both themes |
+| change the antique style, or add a third style | Everything the antique look changes is one block at the end of `styles.css`, switched on by `data-style="antique"` on the page (see `setStyle()` in `app.js`). Its compass roses are drawn once in `app.js` next to the map layers. A new style is a new block of the same shape plus a third state in `setStyle()` |
 | change colours or type | The variables at the top of `styles.css`. Light and dark values are listed twice (once for the system setting, once for a forced theme) and must stay the same |
 | change anything in `app.js`, `styles.css`, `index.html` or the data files' shape | Raise the number in `CACHE` in `sw.js`, so installed copies fetch the new files |
 
