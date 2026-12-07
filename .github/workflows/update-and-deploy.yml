@@ -45,6 +45,13 @@ jobs:
       - name: Check the regional figures
         run: python3 scripts/build_regions.py --check
 
+      - name: Refresh the trade partners
+        if: github.event_name != 'push'
+        run: python3 scripts/build_trade.py
+
+      - name: Check the trade partners
+        run: python3 scripts/build_trade.py --check
+
       - name: Commit the refreshed data
         if: github.event_name != 'push'
         run: |

@@ -4,6 +4,8 @@ An interactive atlas of where the world's people live and where its output is ma
 
 - **Map**, **Globe**, **Bubbles** and **Table** views of population, GDP, GDP per person and growth; the globe turns with one finger and zooms with a pinch
 - **Regions**: 42 countries split into their states, provinces or statistical regions (667 in all), with population, GDP, GDP per person against the national average, growth, life expectancy, unemployment, education and household income
+- **Trade**: every country's ten largest partners for goods exports and imports, drawn as arrows on the map or globe
+- **Fun fact** button: a random fact worked out from the current figures, with the countries it is about lit up on the map
 - **Since 1960**: World Bank figures in current US dollars
 - **Since 1820**: Maddison Project estimates at purchasing power
 - A profile for every country in four tabs (overview, economy, people, facts): shares of the world over time, comparisons, IMF growth projections, indicators and links
@@ -37,11 +39,11 @@ An interactive atlas of where the world's people live and where its output is ma
 
 `.github/workflows/update-and-deploy.yml` runs every Monday at 05:17 UTC, and whenever you press **Run workflow** in the Actions tab. It:
 
-1. runs `scripts/build_data.py`, which downloads the latest figures and rebuilds `data/countries.json`, and `scripts/build_regions.py`, which does the same for `data/regions/`;
+1. runs `scripts/build_data.py`, which downloads the latest figures and rebuilds `data/countries.json`, `scripts/build_regions.py`, which does the same for `data/regions/`, and `scripts/build_trade.py` for `data/trade.json`;
 2. checks the result (number of countries, plausible world totals, no sudden loss of data);
 3. commits the refreshed data and republishes the site.
 
-If the World Bank cannot be reached, or the checks fail, nothing is published and the site keeps its previous data. If one of the other sources fails, its last good copy in `sources/cache/` is used and the log says so; if the OECD cannot be reached, the regional files simply stay as they are. GitHub pauses scheduled workflows in repositories with no activity for 60 days; the weekly data commit counts as activity.
+If the World Bank cannot be reached, or the checks fail, nothing is published and the site keeps its previous data. If one of the other sources fails, its last good copy in `sources/cache/` is used and the log says so; if the OECD or the IMF's trade service cannot be reached, the regional and trade files simply stay as they are. GitHub pauses scheduled workflows in repositories with no activity for 60 days; the weekly data commit counts as activity.
 
 When the World Bank publishes a new year, the slider extends by itself.
 
@@ -69,6 +71,7 @@ The script needs Python 3.9 or later and `curl`, both of which a Mac already has
 | `data/` | the three files the app loads: figures, country shapes, flags |
 | `scripts/build_data.py` | downloads the sources and rebuilds `data/` |
 | `scripts/build_regions.py` | downloads the OECD regional figures and rebuilds `data/regions/`, one file per country |
+| `scripts/build_trade.py` | downloads the IMF's partner-country trade table and rebuilds `data/trade.json` |
 | `scripts/region_outlines/` | one-off: links OECD regions to Natural Earth outlines and writes `sources/regions/` (needs geopandas and Node) |
 | `sources/` | inputs that do not change week to week, and `cache/` with the last good copy of each download |
 | `.github/workflows/` | the weekly refresh and the deployment |
@@ -85,12 +88,21 @@ The script needs Python 3.9 or later and `curl`, both of which a Mac already has
 | Currencies | [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html), published by SIX |
 | Capitals, languages, borders, calling codes, domains | [world-countries](https://github.com/mledoze/countries) 5.1.0 (ODbL), cross-checked |
 | Driving side, titles of linked articles | [Wikidata](https://www.wikidata.org/) (CC0) |
+| Trade partners | [IMF, International Trade in Goods by partner country](https://data.imf.org/en/datasets/IMF.STA:IMTS) (formerly Direction of Trade Statistics) |
 | Regions within countries | [OECD Regional Database](https://www.oecd.org/en/data/datasets/oecd-regional-database.html), large regions (CC BY 4.0) |
 | Region outlines | [Natural Earth](https://www.naturalearthdata.com/) 1:10m states and provinces (public domain), grouped into OECD regions |
 | Country shapes | [Natural Earth](https://www.naturalearthdata.com/) 1:50m via world-atlas 2.0.2 (public domain) |
 | Flags | country-flag-icons 1.6.20 (MIT) |
 
 The app's own **Sources** button explains how the figures are combined: fixed shares of the world total, the five-year rule for missing years, how former states are drawn, and why the two periods are never mixed.
+
+## Fun facts
+
+The facts behind the **Fun fact** button are not stored anywhere: `factList()` in `app.js` works each one out from the
+data when the button is pressed, so the counts follow the weekly refresh by themselves. To add one, add a line of the form
+`add("sentence", listOfCountries, "optional detail", "source")` inside that function; the countries in the list are the
+ones that light up. Facts that would rest on contested lists or on heavily revised latest-year estimates are left out on
+purpose.
 
 ## How the regions were made
 
