@@ -1,0 +1,49 @@
+{
+  "built": "2026-12-07",
+  "about": "Hand-entered estimates for economies with no usable official GDP in current US dollars. Each entry gives the lowest and highest figure from the named sources, in millions of US dollars. The atlas shows the range and never a single number; the map colour uses the geometric midpoint only to place the country on the scale. Update once a year from the sources listed.",
+  "countries": {
+    "PRK": {
+      "year": 2024,
+      "gdp": [17199, 32010],
+      "why": "North Korea publishes no national accounts. The UN Statistics Division publishes its own estimate, roughly half the Bank of Korea's. The Bank of Korea builds output up from quantities valued at South Korean prices, and says its figures should not be compared directly with other countries. Studies using night-time lights suggest it misses much informal activity.",
+      "also": "At purchasing power the Maddison Project puts income at about $1,570 per person in 2022 (2011 prices); the CIA's figure of $1,700 (2015) is an extrapolation rounded to the nearest $10 billion. The Bank of Korea estimates growth of 3.1% in 2023, 3.7% in 2024 and 3.5% in 2025.",
+      "sources": [
+        {"who": "UN Statistics Division, National Accounts Main Aggregates", "what": "GDP of $17.2 billion in 2024, about $650 per person", "url": "https://unstats.un.org/unsd/snaama/"},
+        {"who": "Bank of Korea, estimates for North Korea (as reported by The Korea Times)", "what": "gross national income of 44.4 trillion won in 2024, about $32.0 billion or $1,240 per person", "url": "https://www.koreatimes.co.kr/amp/foreignaffairs/northkorea/20250829/n-korean-economy-logs-fastest-growth-in-8-years-in-2024-bok"},
+        {"who": "Haggard, Kim and Lee (2025), Studying Economic Black Holes, IZA DP 17872", "what": "why the Bank of Korea and night-light estimates diverge", "url": "https://docs.iza.org/dp17872.pdf"}
+      ]
+    },
+    "CUB": {
+      "year": 2024,
+      "gdp": [9750, 29700],
+      "why": "Cuba's GDP is published in pesos, and its size in dollars depends almost entirely on the exchange rate chosen. At the old official rate of one peso per dollar the UN records $252 billion for 2024; after the 2021 currency reform and the peso's collapse, ECLAC's revised series gives under $10 billion. An independent estimate built from consumption, investment and trade lies in between.",
+      "also": "ECLAC's own series falls from $22.7 billion in 2021 to $9.8 billion in 2024 while real output barely changed, which shows how much of the figure is the exchange rate. At purchasing power the Maddison Project puts income at about $7,650 per person in 2022 (2011 prices), and Vidal Alejandro (2017) at $5,973 for 2011. ECLAC estimates real growth of -1.1% in 2024 and -3.8% in 2025.",
+      "sources": [
+        {"who": "ECLAC (UN Economic Commission for Latin America and the Caribbean), CEPALSTAT", "what": "GDP of $9.75 billion in 2024 and $11.0 billion in 2025, about $870 per person in 2024", "url": "https://statistics.cepal.org/portal/cepalstat/dashboard.html?theme=2&lang=en"},
+        {"who": "Hayes (2025), Observatorio sobre la Economía Cubana, Working Paper 4, Pontificia Universidad Javeriana Cali", "what": "about $29.7 billion for 2021, or $2,750 to $2,830 per person; scenarios run from $28.8 to $42.4 billion", "url": "https://www.javerianacali.edu.co/sites/default/files/2025-07/CULESE~1.PDF"},
+        {"who": "Vidal Alejandro (2017), Inter-American Development Bank; Cuban Studies 49 (2020)", "what": "GDP per person at purchasing power of $5,973 in 2011", "url": "https://publications.iadb.org/es/publicacion/14056/que-lugar-ocupa-la-economia-cubana-en-la-region-una-medicion-la-tasa-ppa-de-las"}
+      ]
+    },
+    "ERI": {
+      "year": 2024,
+      "gdp": [1917, 2535],
+      "why": "Eritrea has not published national accounts for more than a decade; the World Bank says the data are limited to unofficial estimates by the Ministry of Finance. Both figures are extrapolations by UN agencies from the same thin base, so the true margin is wider than the gap between them.",
+      "also": "The World Bank's last GDP figure is for 2011 ($2.07 billion) and the IMF stopped publishing after 2019 ($1.98 billion).",
+      "sources": [
+        {"who": "UN Statistics Division, National Accounts Main Aggregates", "what": "GDP of $1.92 billion in 2024", "url": "https://unstats.un.org/unsd/snaama/"},
+        {"who": "UNCTAD, UNCTADstat country profile", "what": "GDP of $2.54 billion in 2024, $717 per person", "url": "https://unctadstat.unctad.org/CountryProfile/GeneralProfile/en-GB/232/index.html"},
+        {"who": "World Bank, Macro Poverty Outlook for Eritrea", "what": "on the state of Eritrea's statistics", "url": "https://documents1.worldbank.org/curated/en/099046304262273085/pdf/IDU074886f8a01d02048580b6570bbd5bd73c4f9.pdf"}
+      ]
+    },
+    "SYR": {
+      "year": 2024,
+      "gdp": [17254, 21400],
+      "why": "After fourteen years of war, official statistics cover only part of the economy. The World Bank's estimate leans on night-time lights and other indirect evidence and is, in its own words, subject to significant uncertainty; the UN Statistics Division's own estimate is about a fifth lower.",
+      "also": "The World Bank's last regular figure is $23.7 billion for 2022. It puts gross national income at $830 per person in 2024 and estimates that output shrank by 1.5% that year.",
+      "sources": [
+        {"who": "UN Statistics Division, National Accounts Main Aggregates", "what": "GDP of $17.3 billion in 2024", "url": "https://unstats.un.org/unsd/snaama/"},
+        {"who": "World Bank, Syria Macro-Fiscal Assessment 2025", "what": "GDP of an estimated $21.4 billion in 2024", "url": "https://www.worldbank.org/en/news/press-release/2025/10/21/syria-s-post-conflict-reconstruction-costs-estimated-at-216-billion"}
+      ]
+    }
+  }
+}

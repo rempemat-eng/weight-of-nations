@@ -7,6 +7,7 @@ An interactive atlas of where the world's people live and where its output is ma
 - **Time zones** button: the current time in every country, coloured by how far its clock is from yours, with the night side of the planet shaded and the point where the sun is overhead
 - **Regions**: 42 countries split into their states, provinces or statistical regions (667 in all), with population, GDP, GDP per person against the national average, growth, life expectancy, unemployment, education and household income
 - **Trade**: every country's ten largest partners for goods exports and imports, drawn as arrows on the map or globe
+- **Estimates with their margin**: North Korea, Cuba, Eritrea and Syria publish no usable GDP in dollars, so the atlas shows the lowest and highest credible estimate as a range, with a dashed outline, the reasons for the uncertainty and the sources
 - **Fun fact** button: a random fact worked out from the current figures, with the countries it is about lit up on the map
 - **Since 1960**: World Bank figures in current US dollars
 - **Since 1820**: Maddison Project estimates at purchasing power
@@ -52,6 +53,8 @@ If the World Bank cannot be reached, or the checks fail, nothing is published an
 
 When the World Bank publishes a new year, the slider extends by itself.
 
+One file is not refreshed automatically: `data/estimates.json` holds the hand-entered GDP ranges for economies without official figures, because its sources are reports and papers. Update it once a year (the Bank of Korea publishes in July or August, the UN in December) and run `python3 scripts/check_estimates.py`. Each entry gives the year, the lowest and highest estimate in millions of dollars, why the figure is uncertain, and the sources. The app shows the range rounded to two figures, never a single number, and keeps these countries out of rankings.
+
 ## Run it on your own computer
 
 ```
@@ -95,6 +98,7 @@ The script needs Python 3.9 or later and `curl`, both of which a Mac already has
 | Driving side, titles of linked articles | [Wikidata](https://www.wikidata.org/) (CC0) |
 | Buying power (GDP per person at purchasing power parity, from 1990) | [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), from the International Comparison Program; IMF for Taiwan and the latest years |
 | Time zones of each country | [IANA Time Zone Database](https://www.iana.org/time-zones) (public domain); the current time comes from the visitor's device |
+| GDP ranges for North Korea, Cuba, Eritrea and Syria | UN Statistics Division (National Accounts Main Aggregates), Bank of Korea, ECLAC (CEPALSTAT), UNCTAD, World Bank Syria Macro-Fiscal Assessment 2025, Hayes (2025); entered by hand in `data/estimates.json` |
 | Trade partners | [IMF, International Trade in Goods by partner country](https://data.imf.org/en/datasets/IMF.STA:IMTS) (formerly Direction of Trade Statistics) |
 | Regions within countries | [OECD Regional Database](https://www.oecd.org/en/data/datasets/oecd-regional-database.html), large regions (CC BY 4.0) |
 | Region outlines | [Natural Earth](https://www.naturalearthdata.com/) 1:10m states and provinces (public domain), grouped into OECD regions |

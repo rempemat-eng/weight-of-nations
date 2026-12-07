@@ -395,5 +395,17 @@ dialog::backdrop{background:rgba(10,15,20,.45)}
 .sun{fill:#ffd23f;stroke:#fff8d6;stroke-width:1.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px #ffc81f)}
 .nod i.nightkey{background:#040816;opacity:.42;box-shadow:none}
 .callout.buy{border-left-color:var(--output)}
+.ctry.est{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 2.5}
+.ctry.est.sel{stroke-width:2.2}
+.nod.estkey i{background:transparent;box-shadow:none;border:1.2px dashed var(--ink)}
+.tile .rng{font-size:.8em;white-space:nowrap}
+.callout.estbox{border-left-style:dashed;border-left-color:var(--ink)}
+.callout.estbox p{margin:0 0 7px}
+.callout.estbox b{color:var(--ink);font-weight:600}
+.callout.estbox ul{margin:4px 0 0;padding-left:18px;font-size:12.5px}
+.callout.estbox li{margin:2px 0}
+.callout.estbox{margin-top:14px}
+.callout.estbox a{color:inherit;text-decoration-color:var(--ink3);text-underline-offset:2px}
+.tip .estnote{color:var(--ink);font-style:italic}
 .callout.buy b{color:var(--ink);font-weight:600}
 .dlg-built .linkish{color:var(--ink)}

@@ -59,6 +59,9 @@ jobs:
       - name: Check the time zones
         run: python3 scripts/build_timezones.py --check
 
+      - name: Check the hand-entered estimates
+        run: python3 scripts/check_estimates.py
+
       - name: Keep the published files when only the date stamps changed
         if: github.event_name != 'push'
         run: python3 scripts/keep_stamps.py

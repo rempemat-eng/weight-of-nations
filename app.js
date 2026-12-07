@@ -38,6 +38,10 @@ function sig(v, n = 3, trim) {
 const fmtPop = (v, long) => v >= 1e9 ? sig(v / 1e9) + (long ? " billion" : "B") : v >= 1e6 ? sig(v / 1e6) + (long ? " million" : "M") : v >= 1e4 ? (long ? nf(v) : sig(v / 1e3) + "k") : nf(v);
 const fmtUSD = (v, long) => "$" + (v >= 1e12 ? sig(v / 1e12) + (long ? " trillion" : "T") : v >= 1e9 ? sig(v / 1e9) + (long ? " billion" : "B") : v >= 1e6 ? sig(v / 1e6) + (long ? " million" : "M") : nf(v));
 const fmtPc = v => "$" + nf(Number(v.toPrecision(3)));
+const two = v => Number(v.toPrecision(2));
+const estUSD = v => { v = two(v); const b = v >= 1e9, x = v / (b ? 1e9 : 1e6); return "$" + nf(x, x < 10 && x % 1 ? 1 : 0) + (b ? "B" : "M"); };
+const estPc = v => "$" + nf(two(v));
+const span2 = (a, f) => `${f(a[0])} to ${f(a[1])}`;
 const fmtTick = v => v >= 10000 ? "$" + Number((v / 1000).toPrecision(3)) + "k" : fmtPc(v);
 const fmtShare = p => p < 0.001 ? "<0.001%" : (p >= 1 ? sig(p, 3) : sig(p, 2)) + "%";
 const fmtX = r => (r >= 10 ? sig(r, 2) : r >= 2 ? r.toFixed(1) : r >= 0.1 ? r.toFixed(2) : sig(r, 2)) + "×";
@@ -93,7 +97,7 @@ function start(countries, topo, FLAGS, saved) {
     for (let k = 1; k <= d.tol && i - k >= 0; k++) if (arr[i - k] != null) return {v: arr[i - k], y: d.years[i - k], old: true, j: i - k};
     return null;
   }
-  const snaps = {wb: new Map(), mp: new Map()};
+  const snaps = {wb: new Map(), mp: new Map()}; let EST = null;
   function snap(i = state.i, d = D) {
     const cache = snaps[d.id]; if (cache.has(i)) return cache.get(i);
     const wPc = j => d.wGdp[j] * 1e6 / d.wPop[j], m = new Map(), ents = [], through = [];
@@ -103,6 +107,12 @@ function start(countries, topo, FLAGS, saved) {
       const o = {c, pop: at(d, s, "pop", i), gdp: at(d, s, "gdp", i), gr: at(d, s, "gr", i), ppp: d.wPpp ? at(d, s, "ppp", i) : null, prel: null, popShare: null, gdpShare: null, pc: null, rel: null, via: null};
       if (o.ppp && d.wPpp[o.ppp.j]) o.prel = o.ppp.v / d.wPpp[o.ppp.j];
       if (c.union && !o.pop && !o.gdp) continue;
+      const E = d.id === "wb" && EST && EST.countries[c.iso], yr = d.years[i];
+      if (E && yr >= E.year - 1 && yr <= E.year + d.tol && (!o.gdp || Math.abs(yr - E.year) < Math.abs(yr - o.gdp.y))) {
+        const j = d.years.indexOf(E.year), wg = d.wGdp[j], p = s.pop[j], mid = Math.sqrt(E.gdp[0] * E.gdp[1]), per = v => v * 1e6 / p;
+        o.gdp = null;
+        o.est = {E, year: E.year, gdp: E.gdp.map(v => v * 1e6), share: E.gdp.map(v => v / wg * 100), shareMid: mid / wg * 100, pc: p ? E.gdp.map(per) : null, rel: p ? E.gdp.map(v => per(v) / wPc(j)) : null, pcMid: p ? per(mid) : null, relMid: p ? per(mid) / wPc(j) : null};
+      }
       if (o.pop) o.popShare = o.pop.v / d.wPop[o.pop.j] * 100;
       if (o.gdp) { o.gdpShare = o.gdp.v / d.wGdp[o.gdp.j] * 100; const p = s.pop[o.gdp.j]; if (p) { o.pc = o.gdp.v * 1e6 / p; o.rel = o.pc / wPc(o.gdp.j); } }
       m.set(c.iso, o); if (o.pop || o.gdp) ents.push(o);
@@ -113,15 +123,15 @@ function start(countries, topo, FLAGS, saved) {
       const list = ents.filter(o => f(o) != null).sort((a, b) => f(b) - f(a));
       rank[k] = {list, f, r: new Map(list.map((o, j) => [o.c.iso, j + 1]))};
     }
-    const S = {d, i, year: d.years[i], prev: i > 0 ? d.years[i - 1] : null, m, ents, rank, wPop: d.wPop[i], wGdp: d.wGdp[i] * 1e6, wPc: wPc(i), wPpp: d.wPpp ? d.wPpp[i] : null, wGr: d.wGr[i],
+    const S = {wPc0: o => o.pc != null ? o.pc / o.rel : o.est.pcMid / o.est.relMid, d, i, year: d.years[i], prev: i > 0 ? d.years[i - 1] : null, m, ents, rank, wPop: d.wPop[i], wGdp: d.wGdp[i] * 1e6, wPc: wPc(i), wPpp: d.wPpp ? d.wPpp[i] : null, wGr: d.wGr[i],
       cover: d3.sum(ents, o => o.pop ? o.pop.v : 0) / d.wPop[i], now: d.id === "wb" && i === d.years.length - 1};
     cache.set(i, S); return S;
   }
   const selPc = S => { const o = state.sel && S.m.get(state.sel); return o && o.pc ? o.pc : null; };
   const LENS = {
     pop: {name: "Population", pre: "p", breaks: SHARE, val: o => o.popShare},
-    gdp: {name: "GDP", pre: "g", breaks: SHARE, val: o => o.gdpShare},
-    pc: {name: "GDP per person", pre: "d", breaks: PCB, val: (o, S) => o.pc == null ? null : state.base === "sel" && selPc(S) ? o.pc / selPc(S) : o.rel},
+    gdp: {name: "GDP", pre: "g", breaks: SHARE, val: o => o.gdpShare != null ? o.gdpShare : o.est ? o.est.shareMid : null},
+    pc: {name: "GDP per person", pre: "d", breaks: PCB, val: (o, S) => { const pc = o.pc != null ? o.pc : o.est ? o.est.pcMid : null; return pc == null ? null : state.base === "sel" && selPc(S) ? pc / selPc(S) : pc / S.wPc0(o); }},
     ppp: {name: "Buying power", pre: "d", breaks: PCB, val: o => o.prel},
     gr: {name: "Growth", pre: "r", breaks: GRB, val: o => o.gr ? o.gr.v : null}
   };
@@ -379,8 +389,8 @@ function start(countries, topo, FLAGS, saved) {
   const spread = (S, isos) => { const set = new Set(isos); for (const [iso, o] of S.m) if (o.via && set.has(o.via.iso)) set.add(iso); return set; };
   function paint() {
     if (state.tz) return paintTz();
-    const S = snap();
-    for (const s of allShapes) { const k = s.iso ? klass(S.m.get(s.iso), S) : -1; s.el.style.fill = colour(k) || "var(--nodata)"; }
+    const S = snap(), dashed = state.lens === "gdp" || state.lens === "pc";
+    for (const s of allShapes) { const o = s.iso ? S.m.get(s.iso) : null, k = o ? klass(o, S) : -1; s.el.style.fill = colour(k) || "var(--nodata)"; s.el.classList.toggle("est", dashed && !!o && !!o.est); }
     for (const d of dots) d.el.style.fill = colour(klass(S.m.get(d.iso), S)) || "var(--nodata)";
     endTemp();
   }
@@ -408,11 +418,12 @@ function start(countries, topo, FLAGS, saved) {
         const yr = x => x && x.old ? h("small", null, " " + x.y) : null, on = k => state.lens === k ? "on" : null, life = withLife ? leAt(c, S.year) : null;
         tip.append(h("dl", null,
           h("dt", {class: on("pop")}, "Population"), h("dd", {class: "num"}, o.pop ? [fmtPop(o.pop.v), h("small", null, "  " + fmtShare(o.popShare)), yr(o.pop)] : "no data"),
-          h("dt", {class: on("gdp")}, "GDP"), h("dd", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : "no data"),
-          h("dt", {class: on("pc")}, "Per person"), h("dd", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel) + " world")] : "no data"),
+          h("dt", {class: on("gdp")}, "GDP"), h("dd", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : o.est ? span2(o.est.gdp, estUSD) : "no data"),
+          h("dt", {class: on("pc")}, "Per person"), h("dd", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel) + " world")] : o.est && o.est.pc ? span2(o.est.pc, estPc) : "no data"),
           o.ppp ? [h("dt", {class: on("ppp")}, "Buying power"), h("dd", {class: "num"}, fmtPc(o.ppp.v), h("small", null, "  " + fmtX(o.prel) + " world"))] : null,
           h("dt", {class: on("gr")}, S.year - (S.prev || S.year) > 1 ? "Growth a year" : "Growth"), h("dd", {class: "num"}, o.gr ? fmtGr(o.gr.v) : "no data"),
           life != null ? [h("dt", null, "Life expectancy"), h("dd", {class: "num"}, life.toFixed(1) + " years")] : null));
+        if (o.est) tip.append(h("p", {class: "estnote"}, `GDP is a range of estimates for ${o.est.year}, not an official figure.`));
         tip.append(h("p", null, `${S.year} · ${D.units} · shares of the world total`));
       }
     }
@@ -650,6 +661,9 @@ function start(countries, topo, FLAGS, saved) {
   const showFact = () => { renderInsight(); setPings(); };
   $("#fact").onclick = nextFact;
 
+  /* ---------- estimates: ranges from named sources for economies with no usable official GDP ---------- */
+  fetch("data/estimates.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.countries) { EST = j; snaps.wb.clear(); refresh(); } }).catch(() => {});
+
   /* ---------- time zones: the clock around the world, right now ---------- */
   let TZ = null, tzTimer = 0; const fmtCache = new Map(), TZB = [-9, -6, -3, -0.01, 0.01, 3, 6, 9];
   fetch("data/timezones.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.zones) { TZ = j; renderPanel(); } }).catch(() => {});
@@ -673,7 +687,7 @@ function start(countries, topo, FLAGS, saved) {
   const tzClass = diff => d3.bisectRight(TZB, diff / 60), tzColour = k => k === 4 ? "var(--same)" : `var(--d${k < 4 ? k : k - 1})`;
   function paintTz() {
     const now = new Date(), home = homeOff(now), memo = new Map(), col = iso => { if (!memo.has(iso)) { const t = iso && tzOf(iso, now); memo.set(iso, t ? tzColour(tzClass(t.main - home)) : "var(--nodata)"); } return memo.get(iso); };
-    for (const s of allShapes) s.el.style.fill = col(s.iso);
+    for (const s of allShapes) { s.el.style.fill = col(s.iso); s.el.classList.remove("est"); }
     for (const d of dots) d.el.style.fill = col(d.iso);
     for (const l of labels) { const t = tzOf(l.iso, now); l.el.textContent = t ? clock(now, t.main) : ""; l.n = 5; }
     endTemp();
@@ -853,7 +867,8 @@ function start(countries, topo, FLAGS, saved) {
     }
     ticks.forEach(([a, b], j) => ramp.append(h("span", {class: "tk num", style: `left:${(j + 1) / n * 100}%`}, h("b", null, a), b)));
     ttl.append(h("button", {class: "info", type: "button", "aria-expanded": String(state.note), "aria-label": "How to read this", title: "How to read this", onclick: () => { state.note = !state.note; renderLegend(); }}, "?"));
-    box.replaceChildren(...[ttl, h("div", {class: "scale"}, ramp, h("span", {class: "nod"}, h("i"), "No data")), state.note ? h("p", {class: "note"}, note) : null].filter(Boolean));
+    const anyEst = (state.lens === "gdp" || state.lens === "pc") && S.ents.some(o => o.est);
+    box.replaceChildren(...[ttl, h("div", {class: "scale"}, ramp, h("span", {class: "nod"}, h("i"), "No data"), anyEst ? h("span", {class: "nod estkey"}, h("i"), "Estimate with a wide margin") : null), state.note ? h("p", {class: "note"}, note) : null].filter(Boolean));
   }
 
   /* ---------- small charts ---------- */
@@ -1028,8 +1043,8 @@ function start(countries, topo, FLAGS, saved) {
     const s = D.ser(e);
     return h("div", {class: "tiles"},
       tile("Population", o.pop ? fmtPop(o.pop.v, true) : "no data", o.pop ? [fmtShare(o.popShare) + " of the world", h("br"), rk("pop"), old(o.pop), est("pop", o.pop)] : null, spark(s.pop, D.years, S.i, "var(--people)")),
-      tile(D.id === "mp" ? "GDP (PPP)" : "GDP", o.gdp ? fmtUSD(o.gdp.v * 1e6, true) : "no data", o.gdp ? [fmtShare(o.gdpShare) + " of the world", h("br"), rk("gdp"), old(o.gdp), est("gdp", o.gdp)] : null, spark(s.gdp, D.years, S.i, "var(--output)")),
-      tile("GDP per person", o.pc ? fmtPc(o.pc) : "no data", o.pc ? [fmtX(o.rel) + " the world average", h("br"), rk("pc"), old(o.gdp)] : null),
+      tile(D.id === "mp" ? "GDP (PPP)" : "GDP", o.gdp ? fmtUSD(o.gdp.v * 1e6, true) : o.est ? h("span", {class: "rng"}, span2(o.est.gdp, estUSD)) : "no data", o.gdp ? [fmtShare(o.gdpShare) + " of the world", h("br"), rk("gdp"), old(o.gdp), est("gdp", o.gdp)] : o.est ? [span2(o.est.share, fmtShare) + " of the world", h("br"), h("em", null, `Estimates for ${o.est.year}, not ranked`)] : null, spark(s.gdp, D.years, S.i, "var(--output)")),
+      tile("GDP per person", o.pc ? fmtPc(o.pc) : o.est && o.est.pc ? h("span", {class: "rng"}, span2(o.est.pc, estPc)) : "no data", o.pc ? [fmtX(o.rel) + " the world average", h("br"), rk("pc"), old(o.gdp)] : o.est && o.est.rel ? [span2(o.est.rel, fmtX) + " the world average", h("br"), h("em", null, `Estimates for ${o.est.year}, not ranked`)] : null),
       tile(`${growthName(S)}${S.prev != null && S.year - S.prev > 1 ? "" : ", " + S.year}`, o.gr ? fmtGr(o.gr.v) : "no data", o.gr ? [`World ${S.wGr != null ? fmtGr(S.wGr) : "n/a"}`, h("br"), rk("gr"), est("gr", o.gr)] : null));
   }
 
@@ -1071,6 +1086,12 @@ function start(countries, topo, FLAGS, saved) {
       ov.push(h("p", {class: "callout"}, !D.ser(c) ? (D.id === "mp" ? "The Maddison database has no estimates for this place. Switch to the period since 1960 for World Bank figures." : "The World Bank publishes no separate population or GDP figures for this territory.")
         : c.union ? `Not shown as a unit in ${S.year}: its successor states have their own figures.` : `No figures for ${S.year}. Other years are in the chart below.`));
     } else ov.push(figureTiles(c, o, S));
+    if (o && o.est) {
+      const E = o.est.E;
+      ov.push(h("div", {class: "callout estbox"}, h("p", null, h("b", null, "A range, not a figure. "), `No reliable official GDP exists for ${the(c)}, so the atlas shows the lowest and highest of the credible estimates for ${E.year}: ${span2(o.est.gdp, estUSD)}`, o.est.pc ? `, or ${span2(o.est.pc, estPc)} per person` : "", `. The map colour uses the midpoint only to place it on the scale, and the country is left out of rankings and world comparisons.`),
+        h("p", null, E.why), E.also ? h("p", null, E.also) : null,
+        h("ul", null, E.sources.map(q => h("li", null, h("a", {href: q.url, target: "_blank", rel: "noopener"}, q.who), ": " + q.what + ".")))));
+    }
     if (D.ser(c)) {
       const chart = shareChart(c);
       if (chart) ov.push(h("h3", null, "Its weight in the world"), chart, h("p", {class: "cap"}, "When the output line sits above the people line, the country is richer than the world average. Tap the chart to jump to a year."));
@@ -1171,8 +1192,8 @@ function start(countries, topo, FLAGS, saved) {
       h("tbody", null, rows.map((o, j) => h("tr", {class: set && set.has(o.c.iso) ? "sel" : null, onclick: () => select(o.c.iso, {force: true})},
         h("td", {class: "num"}, j + 1), h("td", null, h("span", {class: "nm"}, flag(o.c, "sm"), o.c.name)),
         h("td", {class: "num"}, o.pop ? [fmtPop(o.pop.v), h("small", null, "  " + fmtShare(o.popShare)), yr(o.pop)] : "–"),
-        h("td", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : "–"),
-        h("td", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel))] : "–"),
+        h("td", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : o.est ? [span2(o.est.gdp, estUSD), h("small", null, "  estimate")] : "–"),
+        h("td", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel))] : o.est && o.est.pc ? [span2(o.est.pc, estPc), h("small", null, "  estimate")] : "–"),
         D.id === "wb" ? h("td", {class: "num"}, o.ppp ? [fmtPc(o.ppp.v), h("small", null, "  " + fmtX(o.prel))] : "–") : null,
         h("td", {class: "num"}, o.gr ? fmtGr(o.gr.v) : "–"))))));
   }
@@ -1236,6 +1257,7 @@ function start(countries, topo, FLAGS, saved) {
   const dlg = $("#sources");
   function openSources() {
     $("#srcBuilt").textContent = `These figures were built on ${fmtDate(W.built)}.`; $("#srcFresh").replaceChildren(freshBtn());
+    $("#srcEst").replaceChildren(...(EST ? Object.entries(EST.countries).map(([iso, E]) => h("li", null, h("b", null, byIso.get(iso).name), ` (${E.year}): ${span2(E.gdp.map(v => v * 1e6), estUSD)}. `, E.sources.map((q, n) => [n ? "; " : "", h("a", {href: q.url, target: "_blank", rel: "noopener"}, q.who)]), ".")) : []));
     $("#srcTz").textContent = TZ ? `Release ${TZ.tzdb}, ${Object.keys(TZ.zones).length} countries and territories.` : "";
     $("#srcWb").textContent = F.wb ? `Release of ${fmtDate(F.wb)}.` : "";
     $("#srcImf").textContent = F.imf ? `Read on ${fmtDate(F.imf)}.` : "";
