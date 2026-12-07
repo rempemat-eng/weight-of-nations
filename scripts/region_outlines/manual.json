@@ -1,0 +1,163 @@
+{
+ "_skip": [
+  "EGY",
+  "CRI",
+  "PRT"
+ ],
+ "_why_skipped": {
+  "EGY": "regions not in the OECD classification table",
+  "CRI": "OECD planning regions do not follow the provinces that open outlines exist for",
+  "PRT": "statistical regions cut across the districts that open outlines exist for"
+ },
+ "_extra": {
+  "FIN": [
+   "ALD"
+  ]
+ },
+ "_merge": {
+  "IDN": [
+   [
+    "ID2A",
+    "ID24"
+   ]
+  ]
+ },
+ "_absorb": {
+  "RUS": {
+   "RU60": "RU59",
+   "RU61": "RU59",
+   "RU22": "RU21"
+  }
+ },
+ "AUS": {
+  "Macquarie Island": "AU6",
+  "Lord Howe Island": "AU1"
+ },
+ "CHN": {
+  "Shanxi": "CN04",
+  "Shaanxi": "CN27"
+ },
+ "COL": {
+  "San Andrés y Providencia": "CO88"
+ },
+ "IND": {
+  "Ladakh": "IN01"
+ },
+ "MEX": {
+  "Distrito Federal": "ME09",
+  "México": "ME15"
+ },
+ "NZL": {
+  "Marlborough District": "NZ21",
+  "Nelson City": "NZ21",
+  "Tasman District": "NZ21"
+ },
+ "PER": {
+  "Lima Province": "PE15",
+  "Callao": "PE07"
+ },
+ "RUS": {
+  "Buryat": "RU64",
+  "City of St. Petersburg": "RU29",
+  "Ul'yanovsk": "RU56",
+  "Sakha (Yakutia)": "RU75",
+  "Altay": "RU67",
+  "Moskovskaya": "RU10",
+  "Moskva": "RU18"
+ },
+ "_names": {
+  "RU67": "Altai Krai",
+  "RU63": "Altai Republic",
+  "RU80": "Magadan",
+  "RU21": "Arkhangelsk (with Nenets)",
+  "RU59": "Tyumen (with Khanty-Mansi and Yamalo-Nenets)",
+  "ID24+ID2A": "East and North Kalimantan",
+  "PL91+PL92": "Masovian",
+  "NZ21": "Tasman, Nelson and Marlborough",
+  "DE5": "Bremen",
+  "ITC2": "Aosta Valley",
+  "ITH1": "South Tyrol",
+  "ITH2": "Trentino",
+  "US11": "District of Columbia",
+  "JPF": "Tokai",
+  "BR24": "Federal District",
+  "CO88": "San Andrés and Providencia",
+  "DK01": "Capital Region",
+  "ME09": "Mexico City",
+  "PE08": "Cusco",
+  "RU82": "Jewish Autonomous Oblast",
+  "RU25": "Leningrad Oblast",
+  "EL52": "Central Macedonia",
+  "EL61": "Thessaly",
+  "JPA": "Hokkaido"
+ },
+ "_level": {
+  "AUS": "states and territories",
+  "AUT": "states",
+  "BEL": "regions",
+  "BGR": "planning regions",
+  "BRA": "states and the Federal District",
+  "CAN": "provinces and territories",
+  "CHE": "greater regions",
+  "CHL": "regions",
+  "CHN": "provinces, municipalities and autonomous regions",
+  "COL": "departments and the Capital District",
+  "CZE": "cohesion regions",
+  "DEU": "states",
+  "DNK": "regions",
+  "ESP": "autonomous communities and cities",
+  "FIN": "major regions",
+  "FRA": "regions",
+  "GBR": "nations and English regions",
+  "GRC": "regions",
+  "HRV": "statistical regions",
+  "HUN": "statistical regions",
+  "IDN": "provinces",
+  "IND": "states and union territories",
+  "IRL": "regional assembly areas",
+  "ITA": "regions and autonomous provinces",
+  "JPN": "groups of prefectures",
+  "KOR": "groups of provinces",
+  "LTU": "statistical regions",
+  "MEX": "states",
+  "NLD": "provinces",
+  "NOR": "statistical regions",
+  "NZL": "regions",
+  "PER": "departments",
+  "POL": "voivodeships",
+  "ROU": "development regions",
+  "RUS": "federal subjects",
+  "SRB": "statistical regions",
+  "SVK": "statistical regions",
+  "SVN": "cohesion regions",
+  "SWE": "national areas",
+  "TUR": "statistical subregions",
+  "USA": "states and the District of Columbia",
+  "ZAF": "provinces"
+ },
+ "_note": {
+  "AUS": "Jervis Bay Territory has no figures of its own.",
+  "GRC": "Mount Athos has no figures of its own.",
+  "IDN": "North Kalimantan, split off in 2012, is added to East Kalimantan.",
+  "IND": "Ladakh is shown with Jammu and Kashmir. Lakshadweep and Dadra and Nagar Haveli and Daman and Diu have no figures.",
+  "NLD": "The Caribbean municipalities are not covered.",
+  "NZL": "The outlying islands have no figures of their own.",
+  "POL": "Warsaw and the rest of Masovia are reported separately by the OECD and are added together here.",
+  "RUS": "Regional figures end in 2019. Tyumen and Arkhangelsk include their autonomous okrugs, as in the source. Crimea and Sevastopol are not covered.",
+  "NOR": "Offshore oil and gas output is not assigned to any region, so the regions add up to well under national GDP. Svalbard and Jan Mayen have no figures."
+ },
+ "_drop": [
+  "NO0B"
+ ],
+ "_min_cover": {
+  "NOR": 0.5,
+  "RUS": 0.9
+ },
+ "_why_min_cover": {
+  "NOR": "offshore output is outside the regions",
+  "RUS": "the OECD national figure counts the autonomous okrugs twice"
+ },
+ "_hide_cover": [
+  "RUS"
+ ]
+}

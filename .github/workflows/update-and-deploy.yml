@@ -38,6 +38,13 @@ jobs:
       - name: Check the data
         run: python3 scripts/build_data.py --check
 
+      - name: Refresh the regional figures
+        if: github.event_name != 'push'
+        run: python3 scripts/build_regions.py
+
+      - name: Check the regional figures
+        run: python3 scripts/build_regions.py --check
+
       - name: Commit the refreshed data
         if: github.event_name != 'push'
         run: |

@@ -1,0 +1,4895 @@
+{
+ "AUS": {
+  "level": "states and territories",
+  "regions": [
+   {
+    "id": "AU1",
+    "name": "New South Wales",
+    "tl2": [
+     "AU1"
+    ]
+   },
+   {
+    "id": "AU2",
+    "name": "Victoria",
+    "tl2": [
+     "AU2"
+    ]
+   },
+   {
+    "id": "AU3",
+    "name": "Queensland",
+    "tl2": [
+     "AU3"
+    ]
+   },
+   {
+    "id": "AU4",
+    "name": "South Australia",
+    "tl2": [
+     "AU4"
+    ]
+   },
+   {
+    "id": "AU5",
+    "name": "Western Australia",
+    "tl2": [
+     "AU5"
+    ]
+   },
+   {
+    "id": "AU6",
+    "name": "Tasmania",
+    "tl2": [
+     "AU6"
+    ]
+   },
+   {
+    "id": "AU7",
+    "name": "Northern Territory",
+    "tl2": [
+     "AU7"
+    ]
+   },
+   {
+    "id": "AU8",
+    "name": "Australian Capital Territory",
+    "tl2": [
+     "AU8"
+    ]
+   }
+  ],
+  "note": "Jervis Bay Territory has no figures of its own."
+ },
+ "AUT": {
+  "level": "states",
+  "regions": [
+   {
+    "id": "AT11",
+    "name": "Burgenland",
+    "tl2": [
+     "AT11"
+    ]
+   },
+   {
+    "id": "AT12",
+    "name": "Lower Austria",
+    "tl2": [
+     "AT12"
+    ]
+   },
+   {
+    "id": "AT13",
+    "name": "Vienna",
+    "tl2": [
+     "AT13"
+    ]
+   },
+   {
+    "id": "AT21",
+    "name": "Carinthia",
+    "tl2": [
+     "AT21"
+    ]
+   },
+   {
+    "id": "AT22",
+    "name": "Styria",
+    "tl2": [
+     "AT22"
+    ]
+   },
+   {
+    "id": "AT31",
+    "name": "Upper Austria",
+    "tl2": [
+     "AT31"
+    ]
+   },
+   {
+    "id": "AT32",
+    "name": "Salzburg",
+    "tl2": [
+     "AT32"
+    ]
+   },
+   {
+    "id": "AT33",
+    "name": "Tyrol",
+    "tl2": [
+     "AT33"
+    ]
+   },
+   {
+    "id": "AT34",
+    "name": "Vorarlberg",
+    "tl2": [
+     "AT34"
+    ]
+   }
+  ]
+ },
+ "BEL": {
+  "level": "regions",
+  "regions": [
+   {
+    "id": "BE1",
+    "name": "Brussels Capital",
+    "tl2": [
+     "BE1"
+    ]
+   },
+   {
+    "id": "BE2",
+    "name": "Flemish Region",
+    "tl2": [
+     "BE2"
+    ]
+   },
+   {
+    "id": "BE3",
+    "name": "Wallonia",
+    "tl2": [
+     "BE3"
+    ]
+   }
+  ]
+ },
+ "BGR": {
+  "level": "planning regions",
+  "regions": [
+   {
+    "id": "BG31",
+    "name": "North West",
+    "tl2": [
+     "BG31"
+    ]
+   },
+   {
+    "id": "BG32",
+    "name": "North Central",
+    "tl2": [
+     "BG32"
+    ]
+   },
+   {
+    "id": "BG33",
+    "name": "North East",
+    "tl2": [
+     "BG33"
+    ]
+   },
+   {
+    "id": "BG34",
+    "name": "South East",
+    "tl2": [
+     "BG34"
+    ]
+   },
+   {
+    "id": "BG41",
+    "name": "South West",
+    "tl2": [
+     "BG41"
+    ]
+   },
+   {
+    "id": "BG42",
+    "name": "South Central",
+    "tl2": [
+     "BG42"
+    ]
+   }
+  ]
+ },
+ "BRA": {
+  "level": "states and the Federal District",
+  "regions": [
+   {
+    "id": "BR01",
+    "name": "Acre",
+    "tl2": [
+     "BR01"
+    ]
+   },
+   {
+    "id": "BR02",
+    "name": "Amapá",
+    "tl2": [
+     "BR02"
+    ]
+   },
+   {
+    "id": "BR03",
+    "name": "Amazonas",
+    "tl2": [
+     "BR03"
+    ]
+   },
+   {
+    "id": "BR04",
+    "name": "Pará",
+    "tl2": [
+     "BR04"
+    ]
+   },
+   {
+    "id": "BR05",
+    "name": "Rondônia",
+    "tl2": [
+     "BR05"
+    ]
+   },
+   {
+    "id": "BR06",
+    "name": "Roraima",
+    "tl2": [
+     "BR06"
+    ]
+   },
+   {
+    "id": "BR07",
+    "name": "Tocantins",
+    "tl2": [
+     "BR07"
+    ]
+   },
+   {
+    "id": "BR08",
+    "name": "Alagoas",
+    "tl2": [
+     "BR08"
+    ]
+   },
+   {
+    "id": "BR09",
+    "name": "Bahia",
+    "tl2": [
+     "BR09"
+    ]
+   },
+   {
+    "id": "BR10",
+    "name": "Ceará",
+    "tl2": [
+     "BR10"
+    ]
+   },
+   {
+    "id": "BR11",
+    "name": "Maranhão",
+    "tl2": [
+     "BR11"
+    ]
+   },
+   {
+    "id": "BR12",
+    "name": "Paraíba",
+    "tl2": [
+     "BR12"
+    ]
+   },
+   {
+    "id": "BR13",
+    "name": "Pernambuco",
+    "tl2": [
+     "BR13"
+    ]
+   },
+   {
+    "id": "BR14",
+    "name": "Piauí",
+    "tl2": [
+     "BR14"
+    ]
+   },
+   {
+    "id": "BR15",
+    "name": "Rio Grande do Norte",
+    "tl2": [
+     "BR15"
+    ]
+   },
+   {
+    "id": "BR16",
+    "name": "Sergipe",
+    "tl2": [
+     "BR16"
+    ]
+   },
+   {
+    "id": "BR17",
+    "name": "Espírito Santo",
+    "tl2": [
+     "BR17"
+    ]
+   },
+   {
+    "id": "BR18",
+    "name": "Minas Gerais",
+    "tl2": [
+     "BR18"
+    ]
+   },
+   {
+    "id": "BR19",
+    "name": "Rio de Janeiro",
+    "tl2": [
+     "BR19"
+    ]
+   },
+   {
+    "id": "BR20",
+    "name": "São Paulo",
+    "tl2": [
+     "BR20"
+    ]
+   },
+   {
+    "id": "BR21",
+    "name": "Paraná",
+    "tl2": [
+     "BR21"
+    ]
+   },
+   {
+    "id": "BR22",
+    "name": "Rio Grande do Sul",
+    "tl2": [
+     "BR22"
+    ]
+   },
+   {
+    "id": "BR23",
+    "name": "Santa Catarina",
+    "tl2": [
+     "BR23"
+    ]
+   },
+   {
+    "id": "BR24",
+    "name": "Federal District",
+    "tl2": [
+     "BR24"
+    ]
+   },
+   {
+    "id": "BR25",
+    "name": "Goiás",
+    "tl2": [
+     "BR25"
+    ]
+   },
+   {
+    "id": "BR26",
+    "name": "Mato Grosso",
+    "tl2": [
+     "BR26"
+    ]
+   },
+   {
+    "id": "BR27",
+    "name": "Mato Grosso do Sul",
+    "tl2": [
+     "BR27"
+    ]
+   }
+  ]
+ },
+ "CAN": {
+  "level": "provinces and territories",
+  "regions": [
+   {
+    "id": "CA10",
+    "name": "Newfoundland and Labrador",
+    "tl2": [
+     "CA10"
+    ]
+   },
+   {
+    "id": "CA11",
+    "name": "Prince Edward Island",
+    "tl2": [
+     "CA11"
+    ]
+   },
+   {
+    "id": "CA12",
+    "name": "Nova Scotia",
+    "tl2": [
+     "CA12"
+    ]
+   },
+   {
+    "id": "CA13",
+    "name": "New Brunswick",
+    "tl2": [
+     "CA13"
+    ]
+   },
+   {
+    "id": "CA24",
+    "name": "Quebec",
+    "tl2": [
+     "CA24"
+    ]
+   },
+   {
+    "id": "CA35",
+    "name": "Ontario",
+    "tl2": [
+     "CA35"
+    ]
+   },
+   {
+    "id": "CA46",
+    "name": "Manitoba",
+    "tl2": [
+     "CA46"
+    ]
+   },
+   {
+    "id": "CA47",
+    "name": "Saskatchewan",
+    "tl2": [
+     "CA47"
+    ]
+   },
+   {
+    "id": "CA48",
+    "name": "Alberta",
+    "tl2": [
+     "CA48"
+    ]
+   },
+   {
+    "id": "CA59",
+    "name": "British Columbia",
+    "tl2": [
+     "CA59"
+    ]
+   },
+   {
+    "id": "CA60",
+    "name": "Yukon",
+    "tl2": [
+     "CA60"
+    ]
+   },
+   {
+    "id": "CA61",
+    "name": "Northwest Territories",
+    "tl2": [
+     "CA61"
+    ]
+   },
+   {
+    "id": "CA62",
+    "name": "Nunavut",
+    "tl2": [
+     "CA62"
+    ]
+   }
+  ]
+ },
+ "CHE": {
+  "level": "greater regions",
+  "regions": [
+   {
+    "id": "CH01",
+    "name": "Lake Geneva Region",
+    "tl2": [
+     "CH01"
+    ]
+   },
+   {
+    "id": "CH02",
+    "name": "Espace Mittelland",
+    "tl2": [
+     "CH02"
+    ]
+   },
+   {
+    "id": "CH03",
+    "name": "Northwestern Switzerland",
+    "tl2": [
+     "CH03"
+    ]
+   },
+   {
+    "id": "CH04",
+    "name": "Zürich",
+    "tl2": [
+     "CH04"
+    ]
+   },
+   {
+    "id": "CH05",
+    "name": "Eastern Switzerland",
+    "tl2": [
+     "CH05"
+    ]
+   },
+   {
+    "id": "CH06",
+    "name": "Central Switzerland",
+    "tl2": [
+     "CH06"
+    ]
+   },
+   {
+    "id": "CH07",
+    "name": "Ticino",
+    "tl2": [
+     "CH07"
+    ]
+   }
+  ]
+ },
+ "CHL": {
+  "level": "regions",
+  "regions": [
+   {
+    "id": "CL01",
+    "name": "Tarapacá",
+    "tl2": [
+     "CL01"
+    ]
+   },
+   {
+    "id": "CL02",
+    "name": "Antofagasta",
+    "tl2": [
+     "CL02"
+    ]
+   },
+   {
+    "id": "CL03",
+    "name": "Atacama",
+    "tl2": [
+     "CL03"
+    ]
+   },
+   {
+    "id": "CL04",
+    "name": "Coquimbo",
+    "tl2": [
+     "CL04"
+    ]
+   },
+   {
+    "id": "CL05",
+    "name": "Valparaíso",
+    "tl2": [
+     "CL05"
+    ]
+   },
+   {
+    "id": "CL06",
+    "name": "O'Higgins",
+    "tl2": [
+     "CL06"
+    ]
+   },
+   {
+    "id": "CL07",
+    "name": "Maule",
+    "tl2": [
+     "CL07"
+    ]
+   },
+   {
+    "id": "CL08",
+    "name": "Biobío",
+    "tl2": [
+     "CL08"
+    ]
+   },
+   {
+    "id": "CL09",
+    "name": "Araucanía",
+    "tl2": [
+     "CL09"
+    ]
+   },
+   {
+    "id": "CL10",
+    "name": "Los Lagos",
+    "tl2": [
+     "CL10"
+    ]
+   },
+   {
+    "id": "CL11",
+    "name": "Aysén",
+    "tl2": [
+     "CL11"
+    ]
+   },
+   {
+    "id": "CL12",
+    "name": "Magellan and the Chilean Antarctic",
+    "tl2": [
+     "CL12"
+    ]
+   },
+   {
+    "id": "CL13",
+    "name": "Santiago",
+    "tl2": [
+     "CL13"
+    ]
+   },
+   {
+    "id": "CL14",
+    "name": "Los Ríos",
+    "tl2": [
+     "CL14"
+    ]
+   },
+   {
+    "id": "CL15",
+    "name": "Arica y Parinacota",
+    "tl2": [
+     "CL15"
+    ]
+   },
+   {
+    "id": "CL16",
+    "name": "Ñuble",
+    "tl2": [
+     "CL16"
+    ]
+   }
+  ]
+ },
+ "CHN": {
+  "level": "provinces, municipalities and autonomous regions",
+  "regions": [
+   {
+    "id": "CN01",
+    "name": "Beijing",
+    "tl2": [
+     "CN01"
+    ]
+   },
+   {
+    "id": "CN02",
+    "name": "Tianjin",
+    "tl2": [
+     "CN02"
+    ]
+   },
+   {
+    "id": "CN03",
+    "name": "Hebei",
+    "tl2": [
+     "CN03"
+    ]
+   },
+   {
+    "id": "CN04",
+    "name": "Shanxi",
+    "tl2": [
+     "CN04"
+    ]
+   },
+   {
+    "id": "CN05",
+    "name": "Inner Mongolia",
+    "tl2": [
+     "CN05"
+    ]
+   },
+   {
+    "id": "CN06",
+    "name": "Liaoning",
+    "tl2": [
+     "CN06"
+    ]
+   },
+   {
+    "id": "CN07",
+    "name": "Jilin",
+    "tl2": [
+     "CN07"
+    ]
+   },
+   {
+    "id": "CN08",
+    "name": "Heilongjiang",
+    "tl2": [
+     "CN08"
+    ]
+   },
+   {
+    "id": "CN09",
+    "name": "Shanghai",
+    "tl2": [
+     "CN09"
+    ]
+   },
+   {
+    "id": "CN10",
+    "name": "Jiangsu",
+    "tl2": [
+     "CN10"
+    ]
+   },
+   {
+    "id": "CN11",
+    "name": "Zhejiang",
+    "tl2": [
+     "CN11"
+    ]
+   },
+   {
+    "id": "CN12",
+    "name": "Anhui",
+    "tl2": [
+     "CN12"
+    ]
+   },
+   {
+    "id": "CN13",
+    "name": "Fujian",
+    "tl2": [
+     "CN13"
+    ]
+   },
+   {
+    "id": "CN14",
+    "name": "Jiangxi",
+    "tl2": [
+     "CN14"
+    ]
+   },
+   {
+    "id": "CN15",
+    "name": "Shandong",
+    "tl2": [
+     "CN15"
+    ]
+   },
+   {
+    "id": "CN16",
+    "name": "Henan",
+    "tl2": [
+     "CN16"
+    ]
+   },
+   {
+    "id": "CN17",
+    "name": "Hubei",
+    "tl2": [
+     "CN17"
+    ]
+   },
+   {
+    "id": "CN18",
+    "name": "Hunan",
+    "tl2": [
+     "CN18"
+    ]
+   },
+   {
+    "id": "CN19",
+    "name": "Guangdong",
+    "tl2": [
+     "CN19"
+    ]
+   },
+   {
+    "id": "CN20",
+    "name": "Guangxi",
+    "tl2": [
+     "CN20"
+    ]
+   },
+   {
+    "id": "CN21",
+    "name": "Hainan",
+    "tl2": [
+     "CN21"
+    ]
+   },
+   {
+    "id": "CN22",
+    "name": "Chongqing",
+    "tl2": [
+     "CN22"
+    ]
+   },
+   {
+    "id": "CN23",
+    "name": "Sichuan",
+    "tl2": [
+     "CN23"
+    ]
+   },
+   {
+    "id": "CN24",
+    "name": "Guizhou",
+    "tl2": [
+     "CN24"
+    ]
+   },
+   {
+    "id": "CN25",
+    "name": "Yunnan",
+    "tl2": [
+     "CN25"
+    ]
+   },
+   {
+    "id": "CN26",
+    "name": "Tibet",
+    "tl2": [
+     "CN26"
+    ]
+   },
+   {
+    "id": "CN27",
+    "name": "Shaanxi",
+    "tl2": [
+     "CN27"
+    ]
+   },
+   {
+    "id": "CN28",
+    "name": "Gansu",
+    "tl2": [
+     "CN28"
+    ]
+   },
+   {
+    "id": "CN29",
+    "name": "Qinghai",
+    "tl2": [
+     "CN29"
+    ]
+   },
+   {
+    "id": "CN30",
+    "name": "Ningxia",
+    "tl2": [
+     "CN30"
+    ]
+   },
+   {
+    "id": "CN31",
+    "name": "Xinjiang",
+    "tl2": [
+     "CN31"
+    ]
+   }
+  ]
+ },
+ "COL": {
+  "level": "departments and the Capital District",
+  "regions": [
+   {
+    "id": "CO05",
+    "name": "Antioquia",
+    "tl2": [
+     "CO05"
+    ]
+   },
+   {
+    "id": "CO08",
+    "name": "Atlántico",
+    "tl2": [
+     "CO08"
+    ]
+   },
+   {
+    "id": "CO11",
+    "name": "Bogotá",
+    "tl2": [
+     "CO11"
+    ]
+   },
+   {
+    "id": "CO13",
+    "name": "Bolívar",
+    "tl2": [
+     "CO13"
+    ]
+   },
+   {
+    "id": "CO15",
+    "name": "Boyacá",
+    "tl2": [
+     "CO15"
+    ]
+   },
+   {
+    "id": "CO17",
+    "name": "Caldas",
+    "tl2": [
+     "CO17"
+    ]
+   },
+   {
+    "id": "CO18",
+    "name": "Caquetá",
+    "tl2": [
+     "CO18"
+    ]
+   },
+   {
+    "id": "CO19",
+    "name": "Cauca",
+    "tl2": [
+     "CO19"
+    ]
+   },
+   {
+    "id": "CO20",
+    "name": "Cesar",
+    "tl2": [
+     "CO20"
+    ]
+   },
+   {
+    "id": "CO23",
+    "name": "Córdoba",
+    "tl2": [
+     "CO23"
+    ]
+   },
+   {
+    "id": "CO25",
+    "name": "Cundinamarca",
+    "tl2": [
+     "CO25"
+    ]
+   },
+   {
+    "id": "CO27",
+    "name": "Chocó",
+    "tl2": [
+     "CO27"
+    ]
+   },
+   {
+    "id": "CO41",
+    "name": "Huila",
+    "tl2": [
+     "CO41"
+    ]
+   },
+   {
+    "id": "CO44",
+    "name": "La Guajira",
+    "tl2": [
+     "CO44"
+    ]
+   },
+   {
+    "id": "CO47",
+    "name": "Magdalena",
+    "tl2": [
+     "CO47"
+    ]
+   },
+   {
+    "id": "CO50",
+    "name": "Meta",
+    "tl2": [
+     "CO50"
+    ]
+   },
+   {
+    "id": "CO52",
+    "name": "Nariño",
+    "tl2": [
+     "CO52"
+    ]
+   },
+   {
+    "id": "CO54",
+    "name": "Norte de Santander",
+    "tl2": [
+     "CO54"
+    ]
+   },
+   {
+    "id": "CO63",
+    "name": "Quindío",
+    "tl2": [
+     "CO63"
+    ]
+   },
+   {
+    "id": "CO66",
+    "name": "Risaralda",
+    "tl2": [
+     "CO66"
+    ]
+   },
+   {
+    "id": "CO68",
+    "name": "Santander",
+    "tl2": [
+     "CO68"
+    ]
+   },
+   {
+    "id": "CO70",
+    "name": "Sucre",
+    "tl2": [
+     "CO70"
+    ]
+   },
+   {
+    "id": "CO73",
+    "name": "Tolima",
+    "tl2": [
+     "CO73"
+    ]
+   },
+   {
+    "id": "CO76",
+    "name": "Valle del Cauca",
+    "tl2": [
+     "CO76"
+    ]
+   },
+   {
+    "id": "CO81",
+    "name": "Arauca",
+    "tl2": [
+     "CO81"
+    ]
+   },
+   {
+    "id": "CO85",
+    "name": "Casanare",
+    "tl2": [
+     "CO85"
+    ]
+   },
+   {
+    "id": "CO86",
+    "name": "Putumayo",
+    "tl2": [
+     "CO86"
+    ]
+   },
+   {
+    "id": "CO88",
+    "name": "San Andrés and Providencia",
+    "tl2": [
+     "CO88"
+    ]
+   },
+   {
+    "id": "CO91",
+    "name": "Amazonas",
+    "tl2": [
+     "CO91"
+    ]
+   },
+   {
+    "id": "CO94",
+    "name": "Guainía",
+    "tl2": [
+     "CO94"
+    ]
+   },
+   {
+    "id": "CO95",
+    "name": "Guaviare",
+    "tl2": [
+     "CO95"
+    ]
+   },
+   {
+    "id": "CO97",
+    "name": "Vaupés",
+    "tl2": [
+     "CO97"
+    ]
+   },
+   {
+    "id": "CO99",
+    "name": "Vichada",
+    "tl2": [
+     "CO99"
+    ]
+   }
+  ]
+ },
+ "CZE": {
+  "level": "cohesion regions",
+  "regions": [
+   {
+    "id": "CZ01",
+    "name": "Prague",
+    "tl2": [
+     "CZ01"
+    ]
+   },
+   {
+    "id": "CZ02",
+    "name": "Central Bohemian",
+    "tl2": [
+     "CZ02"
+    ]
+   },
+   {
+    "id": "CZ03",
+    "name": "Southwest",
+    "tl2": [
+     "CZ03"
+    ]
+   },
+   {
+    "id": "CZ04",
+    "name": "Northwest",
+    "tl2": [
+     "CZ04"
+    ]
+   },
+   {
+    "id": "CZ05",
+    "name": "Northeast",
+    "tl2": [
+     "CZ05"
+    ]
+   },
+   {
+    "id": "CZ06",
+    "name": "Southeast",
+    "tl2": [
+     "CZ06"
+    ]
+   },
+   {
+    "id": "CZ07",
+    "name": "Central Moravia",
+    "tl2": [
+     "CZ07"
+    ]
+   },
+   {
+    "id": "CZ08",
+    "name": "Moravian-Silesian",
+    "tl2": [
+     "CZ08"
+    ]
+   }
+  ]
+ },
+ "DEU": {
+  "level": "states",
+  "regions": [
+   {
+    "id": "DE1",
+    "name": "Baden-Württemberg",
+    "tl2": [
+     "DE1"
+    ]
+   },
+   {
+    "id": "DE2",
+    "name": "Bavaria",
+    "tl2": [
+     "DE2"
+    ]
+   },
+   {
+    "id": "DE3",
+    "name": "Berlin",
+    "tl2": [
+     "DE3"
+    ]
+   },
+   {
+    "id": "DE4",
+    "name": "Brandenburg",
+    "tl2": [
+     "DE4"
+    ]
+   },
+   {
+    "id": "DE5",
+    "name": "Bremen",
+    "tl2": [
+     "DE5"
+    ]
+   },
+   {
+    "id": "DE6",
+    "name": "Hamburg",
+    "tl2": [
+     "DE6"
+    ]
+   },
+   {
+    "id": "DE7",
+    "name": "Hesse",
+    "tl2": [
+     "DE7"
+    ]
+   },
+   {
+    "id": "DE8",
+    "name": "Mecklenburg-Western Pomerania",
+    "tl2": [
+     "DE8"
+    ]
+   },
+   {
+    "id": "DE9",
+    "name": "Lower Saxony",
+    "tl2": [
+     "DE9"
+    ]
+   },
+   {
+    "id": "DEA",
+    "name": "North Rhine-Westphalia",
+    "tl2": [
+     "DEA"
+    ]
+   },
+   {
+    "id": "DEB",
+    "name": "Rhineland-Palatinate",
+    "tl2": [
+     "DEB"
+    ]
+   },
+   {
+    "id": "DEC",
+    "name": "Saarland",
+    "tl2": [
+     "DEC"
+    ]
+   },
+   {
+    "id": "DED",
+    "name": "Saxony",
+    "tl2": [
+     "DED"
+    ]
+   },
+   {
+    "id": "DEE",
+    "name": "Saxony-Anhalt",
+    "tl2": [
+     "DEE"
+    ]
+   },
+   {
+    "id": "DEF",
+    "name": "Schleswig-Holstein",
+    "tl2": [
+     "DEF"
+    ]
+   },
+   {
+    "id": "DEG",
+    "name": "Thuringia",
+    "tl2": [
+     "DEG"
+    ]
+   }
+  ]
+ },
+ "DNK": {
+  "level": "regions",
+  "regions": [
+   {
+    "id": "DK01",
+    "name": "Capital Region",
+    "tl2": [
+     "DK01"
+    ]
+   },
+   {
+    "id": "DK02",
+    "name": "Zealand",
+    "tl2": [
+     "DK02"
+    ]
+   },
+   {
+    "id": "DK03",
+    "name": "Southern Denmark",
+    "tl2": [
+     "DK03"
+    ]
+   },
+   {
+    "id": "DK04",
+    "name": "Central Denmark",
+    "tl2": [
+     "DK04"
+    ]
+   },
+   {
+    "id": "DK05",
+    "name": "North Denmark",
+    "tl2": [
+     "DK05"
+    ]
+   }
+  ]
+ },
+ "ESP": {
+  "level": "autonomous communities and cities",
+  "regions": [
+   {
+    "id": "ES11",
+    "name": "Galicia",
+    "tl2": [
+     "ES11"
+    ]
+   },
+   {
+    "id": "ES12",
+    "name": "Asturias",
+    "tl2": [
+     "ES12"
+    ]
+   },
+   {
+    "id": "ES13",
+    "name": "Cantabria",
+    "tl2": [
+     "ES13"
+    ]
+   },
+   {
+    "id": "ES21",
+    "name": "Basque Country",
+    "tl2": [
+     "ES21"
+    ]
+   },
+   {
+    "id": "ES22",
+    "name": "Navarre",
+    "tl2": [
+     "ES22"
+    ]
+   },
+   {
+    "id": "ES23",
+    "name": "La Rioja",
+    "tl2": [
+     "ES23"
+    ]
+   },
+   {
+    "id": "ES24",
+    "name": "Aragon",
+    "tl2": [
+     "ES24"
+    ]
+   },
+   {
+    "id": "ES30",
+    "name": "Community of Madrid",
+    "tl2": [
+     "ES30"
+    ]
+   },
+   {
+    "id": "ES41",
+    "name": "Castile and León",
+    "tl2": [
+     "ES41"
+    ]
+   },
+   {
+    "id": "ES42",
+    "name": "Castile-La Mancha",
+    "tl2": [
+     "ES42"
+    ]
+   },
+   {
+    "id": "ES43",
+    "name": "Extremadura",
+    "tl2": [
+     "ES43"
+    ]
+   },
+   {
+    "id": "ES51",
+    "name": "Catalonia",
+    "tl2": [
+     "ES51"
+    ]
+   },
+   {
+    "id": "ES52",
+    "name": "Valencia",
+    "tl2": [
+     "ES52"
+    ]
+   },
+   {
+    "id": "ES53",
+    "name": "Balearic Islands",
+    "tl2": [
+     "ES53"
+    ]
+   },
+   {
+    "id": "ES61",
+    "name": "Andalusia",
+    "tl2": [
+     "ES61"
+    ]
+   },
+   {
+    "id": "ES62",
+    "name": "Murcia",
+    "tl2": [
+     "ES62"
+    ]
+   },
+   {
+    "id": "ES63",
+    "name": "Ceuta",
+    "tl2": [
+     "ES63"
+    ]
+   },
+   {
+    "id": "ES64",
+    "name": "Melilla",
+    "tl2": [
+     "ES64"
+    ]
+   },
+   {
+    "id": "ES70",
+    "name": "Canary Islands",
+    "tl2": [
+     "ES70"
+    ]
+   }
+  ]
+ },
+ "FIN": {
+  "level": "major regions",
+  "regions": [
+   {
+    "id": "FI19",
+    "name": "Western Finland",
+    "tl2": [
+     "FI19"
+    ]
+   },
+   {
+    "id": "FI1B",
+    "name": "Uusimaa",
+    "tl2": [
+     "FI1B"
+    ]
+   },
+   {
+    "id": "FI1C",
+    "name": "Southern Finland",
+    "tl2": [
+     "FI1C"
+    ]
+   },
+   {
+    "id": "FI1D",
+    "name": "Northern and Eastern Finland",
+    "tl2": [
+     "FI1D"
+    ]
+   },
+   {
+    "id": "FI20",
+    "name": "Åland",
+    "tl2": [
+     "FI20"
+    ]
+   }
+  ]
+ },
+ "FRA": {
+  "level": "regions",
+  "regions": [
+   {
+    "id": "FR1",
+    "name": "Île-de-France",
+    "tl2": [
+     "FR1"
+    ]
+   },
+   {
+    "id": "FRB",
+    "name": "Centre-Val de Loire",
+    "tl2": [
+     "FRB"
+    ]
+   },
+   {
+    "id": "FRC",
+    "name": "Bourgogne-Franche-Comté",
+    "tl2": [
+     "FRC"
+    ]
+   },
+   {
+    "id": "FRD",
+    "name": "Normandy",
+    "tl2": [
+     "FRD"
+    ]
+   },
+   {
+    "id": "FRE",
+    "name": "Hauts-de-France",
+    "tl2": [
+     "FRE"
+    ]
+   },
+   {
+    "id": "FRF",
+    "name": "Grand Est",
+    "tl2": [
+     "FRF"
+    ]
+   },
+   {
+    "id": "FRG",
+    "name": "Pays de la Loire",
+    "tl2": [
+     "FRG"
+    ]
+   },
+   {
+    "id": "FRH",
+    "name": "Brittany",
+    "tl2": [
+     "FRH"
+    ]
+   },
+   {
+    "id": "FRI",
+    "name": "Nouvelle-Aquitaine",
+    "tl2": [
+     "FRI"
+    ]
+   },
+   {
+    "id": "FRJ",
+    "name": "Occitanie",
+    "tl2": [
+     "FRJ"
+    ]
+   },
+   {
+    "id": "FRK",
+    "name": "Auvergne-Rhône-Alpes",
+    "tl2": [
+     "FRK"
+    ]
+   },
+   {
+    "id": "FRL",
+    "name": "Provence-Alpes-Côte d’Azur",
+    "tl2": [
+     "FRL"
+    ]
+   },
+   {
+    "id": "FRM",
+    "name": "Corsica",
+    "tl2": [
+     "FRM"
+    ]
+   },
+   {
+    "id": "FRY1",
+    "name": "Guadeloupe",
+    "tl2": [
+     "FRY1"
+    ]
+   },
+   {
+    "id": "FRY2",
+    "name": "Martinique",
+    "tl2": [
+     "FRY2"
+    ]
+   },
+   {
+    "id": "FRY3",
+    "name": "French Guiana",
+    "tl2": [
+     "FRY3"
+    ]
+   },
+   {
+    "id": "FRY4",
+    "name": "Réunion",
+    "tl2": [
+     "FRY4"
+    ]
+   },
+   {
+    "id": "FRY5",
+    "name": "Mayotte",
+    "tl2": [
+     "FRY5"
+    ]
+   }
+  ]
+ },
+ "GBR": {
+  "level": "nations and English regions",
+  "regions": [
+   {
+    "id": "UKC",
+    "name": "North East England",
+    "tl2": [
+     "UKC"
+    ]
+   },
+   {
+    "id": "UKD",
+    "name": "North West England",
+    "tl2": [
+     "UKD"
+    ]
+   },
+   {
+    "id": "UKE",
+    "name": "Yorkshire and The Humber",
+    "tl2": [
+     "UKE"
+    ]
+   },
+   {
+    "id": "UKF",
+    "name": "East Midlands",
+    "tl2": [
+     "UKF"
+    ]
+   },
+   {
+    "id": "UKG",
+    "name": "West Midlands",
+    "tl2": [
+     "UKG"
+    ]
+   },
+   {
+    "id": "UKH",
+    "name": "East of England",
+    "tl2": [
+     "UKH"
+    ]
+   },
+   {
+    "id": "UKI",
+    "name": "Greater London",
+    "tl2": [
+     "UKI"
+    ]
+   },
+   {
+    "id": "UKJ",
+    "name": "South East England",
+    "tl2": [
+     "UKJ"
+    ]
+   },
+   {
+    "id": "UKK",
+    "name": "South West England",
+    "tl2": [
+     "UKK"
+    ]
+   },
+   {
+    "id": "UKL",
+    "name": "Wales",
+    "tl2": [
+     "UKL"
+    ]
+   },
+   {
+    "id": "UKM",
+    "name": "Scotland",
+    "tl2": [
+     "UKM"
+    ]
+   },
+   {
+    "id": "UKN",
+    "name": "Northern Ireland",
+    "tl2": [
+     "UKN"
+    ]
+   }
+  ]
+ },
+ "GRC": {
+  "level": "regions",
+  "regions": [
+   {
+    "id": "EL30",
+    "name": "Attica",
+    "tl2": [
+     "EL30"
+    ]
+   },
+   {
+    "id": "EL41",
+    "name": "North Aegean",
+    "tl2": [
+     "EL41"
+    ]
+   },
+   {
+    "id": "EL42",
+    "name": "South Aegean",
+    "tl2": [
+     "EL42"
+    ]
+   },
+   {
+    "id": "EL43",
+    "name": "Crete",
+    "tl2": [
+     "EL43"
+    ]
+   },
+   {
+    "id": "EL51",
+    "name": "East Macedonia and Thrace",
+    "tl2": [
+     "EL51"
+    ]
+   },
+   {
+    "id": "EL52",
+    "name": "Central Macedonia",
+    "tl2": [
+     "EL52"
+    ]
+   },
+   {
+    "id": "EL53",
+    "name": "West Macedonia",
+    "tl2": [
+     "EL53"
+    ]
+   },
+   {
+    "id": "EL54",
+    "name": "Epirus",
+    "tl2": [
+     "EL54"
+    ]
+   },
+   {
+    "id": "EL61",
+    "name": "Thessaly",
+    "tl2": [
+     "EL61"
+    ]
+   },
+   {
+    "id": "EL62",
+    "name": "Ionian Islands",
+    "tl2": [
+     "EL62"
+    ]
+   },
+   {
+    "id": "EL63",
+    "name": "West Greece",
+    "tl2": [
+     "EL63"
+    ]
+   },
+   {
+    "id": "EL64",
+    "name": "Central Greece",
+    "tl2": [
+     "EL64"
+    ]
+   },
+   {
+    "id": "EL65",
+    "name": "Peloponnese",
+    "tl2": [
+     "EL65"
+    ]
+   }
+  ],
+  "note": "Mount Athos has no figures of its own."
+ },
+ "HRV": {
+  "level": "statistical regions",
+  "regions": [
+   {
+    "id": "HR02",
+    "name": "Pannonian Croatia",
+    "tl2": [
+     "HR02"
+    ]
+   },
+   {
+    "id": "HR03",
+    "name": "Adriatic Croatia",
+    "tl2": [
+     "HR03"
+    ]
+   },
+   {
+    "id": "HR05",
+    "name": "Zagreb",
+    "tl2": [
+     "HR05"
+    ]
+   },
+   {
+    "id": "HR06",
+    "name": "Northern Croatia",
+    "tl2": [
+     "HR06"
+    ]
+   }
+  ]
+ },
+ "HUN": {
+  "level": "statistical regions",
+  "regions": [
+   {
+    "id": "HU11",
+    "name": "Budapest",
+    "tl2": [
+     "HU11"
+    ]
+   },
+   {
+    "id": "HU12",
+    "name": "Pest",
+    "tl2": [
+     "HU12"
+    ]
+   },
+   {
+    "id": "HU21",
+    "name": "Central Transdanubia",
+    "tl2": [
+     "HU21"
+    ]
+   },
+   {
+    "id": "HU22",
+    "name": "Western Transdanubia",
+    "tl2": [
+     "HU22"
+    ]
+   },
+   {
+    "id": "HU23",
+    "name": "Southern Transdanubia",
+    "tl2": [
+     "HU23"
+    ]
+   },
+   {
+    "id": "HU31",
+    "name": "Northern Hungary",
+    "tl2": [
+     "HU31"
+    ]
+   },
+   {
+    "id": "HU32",
+    "name": "Northern Great Plain",
+    "tl2": [
+     "HU32"
+    ]
+   },
+   {
+    "id": "HU33",
+    "name": "Southern Great Plain",
+    "tl2": [
+     "HU33"
+    ]
+   }
+  ]
+ },
+ "IDN": {
+  "level": "provinces",
+  "regions": [
+   {
+    "id": "ID01",
+    "name": "Jakarta",
+    "tl2": [
+     "ID01"
+    ]
+   },
+   {
+    "id": "ID02",
+    "name": "Banten",
+    "tl2": [
+     "ID02"
+    ]
+   },
+   {
+    "id": "ID03",
+    "name": "Yogyakarta",
+    "tl2": [
+     "ID03"
+    ]
+   },
+   {
+    "id": "ID04",
+    "name": "West Java",
+    "tl2": [
+     "ID04"
+    ]
+   },
+   {
+    "id": "ID05",
+    "name": "East Java",
+    "tl2": [
+     "ID05"
+    ]
+   },
+   {
+    "id": "ID06",
+    "name": "Central Java",
+    "tl2": [
+     "ID06"
+    ]
+   },
+   {
+    "id": "ID07",
+    "name": "Bali",
+    "tl2": [
+     "ID07"
+    ]
+   },
+   {
+    "id": "ID08",
+    "name": "Aceh",
+    "tl2": [
+     "ID08"
+    ]
+   },
+   {
+    "id": "ID09",
+    "name": "North Sumatra",
+    "tl2": [
+     "ID09"
+    ]
+   },
+   {
+    "id": "ID10",
+    "name": "Bengkulu",
+    "tl2": [
+     "ID10"
+    ]
+   },
+   {
+    "id": "ID11",
+    "name": "Riau",
+    "tl2": [
+     "ID11"
+    ]
+   },
+   {
+    "id": "ID12",
+    "name": "Riau Islands",
+    "tl2": [
+     "ID12"
+    ]
+   },
+   {
+    "id": "ID13",
+    "name": "West Sumatra",
+    "tl2": [
+     "ID13"
+    ]
+   },
+   {
+    "id": "ID14",
+    "name": "South Sumatra",
+    "tl2": [
+     "ID14"
+    ]
+   },
+   {
+    "id": "ID15",
+    "name": "Bangka Belitung Islands",
+    "tl2": [
+     "ID15"
+    ]
+   },
+   {
+    "id": "ID16",
+    "name": "Jambi",
+    "tl2": [
+     "ID16"
+    ]
+   },
+   {
+    "id": "ID17",
+    "name": "Lampung",
+    "tl2": [
+     "ID17"
+    ]
+   },
+   {
+    "id": "ID18",
+    "name": "Papua",
+    "tl2": [
+     "ID18"
+    ]
+   },
+   {
+    "id": "ID19",
+    "name": "West Papua",
+    "tl2": [
+     "ID19"
+    ]
+   },
+   {
+    "id": "ID20",
+    "name": "Gorontalo",
+    "tl2": [
+     "ID20"
+    ]
+   },
+   {
+    "id": "ID21",
+    "name": "West Kalimantan",
+    "tl2": [
+     "ID21"
+    ]
+   },
+   {
+    "id": "ID22",
+    "name": "South Kalimantan",
+    "tl2": [
+     "ID22"
+    ]
+   },
+   {
+    "id": "ID23",
+    "name": "Central Kalimantan",
+    "tl2": [
+     "ID23"
+    ]
+   },
+   {
+    "id": "ID24+ID2A",
+    "name": "East and North Kalimantan",
+    "tl2": [
+     "ID24",
+     "ID2A"
+    ]
+   },
+   {
+    "id": "ID25",
+    "name": "Maluku",
+    "tl2": [
+     "ID25"
+    ]
+   },
+   {
+    "id": "ID26",
+    "name": "North Maluku",
+    "tl2": [
+     "ID26"
+    ]
+   },
+   {
+    "id": "ID27",
+    "name": "Southeast Sulawesi",
+    "tl2": [
+     "ID27"
+    ]
+   },
+   {
+    "id": "ID28",
+    "name": "North Sulawesi",
+    "tl2": [
+     "ID28"
+    ]
+   },
+   {
+    "id": "ID29",
+    "name": "South Sulawesi",
+    "tl2": [
+     "ID29"
+    ]
+   },
+   {
+    "id": "ID30",
+    "name": "Central Sulawesi",
+    "tl2": [
+     "ID30"
+    ]
+   },
+   {
+    "id": "ID31",
+    "name": "West Sulawesi",
+    "tl2": [
+     "ID31"
+    ]
+   },
+   {
+    "id": "ID32",
+    "name": "West Nusa Tenggara",
+    "tl2": [
+     "ID32"
+    ]
+   },
+   {
+    "id": "ID33",
+    "name": "East Nusa Tenggara",
+    "tl2": [
+     "ID33"
+    ]
+   }
+  ],
+  "note": "North Kalimantan, split off in 2012, is added to East Kalimantan."
+ },
+ "IND": {
+  "level": "states and union territories",
+  "regions": [
+   {
+    "id": "IN01",
+    "name": "Jammu and Kashmir",
+    "tl2": [
+     "IN01"
+    ]
+   },
+   {
+    "id": "IN02",
+    "name": "Himachal Pradesh",
+    "tl2": [
+     "IN02"
+    ]
+   },
+   {
+    "id": "IN03",
+    "name": "Delhi",
+    "tl2": [
+     "IN03"
+    ]
+   },
+   {
+    "id": "IN04",
+    "name": "Rajasthan",
+    "tl2": [
+     "IN04"
+    ]
+   },
+   {
+    "id": "IN05",
+    "name": "Uttar Pradesh",
+    "tl2": [
+     "IN05"
+    ]
+   },
+   {
+    "id": "IN06",
+    "name": "Sikkim",
+    "tl2": [
+     "IN06"
+    ]
+   },
+   {
+    "id": "IN07",
+    "name": "Arunachal Pradesh",
+    "tl2": [
+     "IN07"
+    ]
+   },
+   {
+    "id": "IN08",
+    "name": "Nagaland",
+    "tl2": [
+     "IN08"
+    ]
+   },
+   {
+    "id": "IN09",
+    "name": "Meghalaya",
+    "tl2": [
+     "IN09"
+    ]
+   },
+   {
+    "id": "IN10",
+    "name": "Assam",
+    "tl2": [
+     "IN10"
+    ]
+   },
+   {
+    "id": "IN11",
+    "name": "West Bengal",
+    "tl2": [
+     "IN11"
+    ]
+   },
+   {
+    "id": "IN12",
+    "name": "Gujarat",
+    "tl2": [
+     "IN12"
+    ]
+   },
+   {
+    "id": "IN14",
+    "name": "Maharashtra",
+    "tl2": [
+     "IN14"
+    ]
+   },
+   {
+    "id": "IN17",
+    "name": "Kerala",
+    "tl2": [
+     "IN17"
+    ]
+   },
+   {
+    "id": "IN18",
+    "name": "Punjab",
+    "tl2": [
+     "IN18"
+    ]
+   },
+   {
+    "id": "IN19",
+    "name": "Chandigarh",
+    "tl2": [
+     "IN19"
+    ]
+   },
+   {
+    "id": "IN20",
+    "name": "Haryana",
+    "tl2": [
+     "IN20"
+    ]
+   },
+   {
+    "id": "IN21",
+    "name": "Uttarakhand",
+    "tl2": [
+     "IN21"
+    ]
+   },
+   {
+    "id": "IN22",
+    "name": "Bihar",
+    "tl2": [
+     "IN22"
+    ]
+   },
+   {
+    "id": "IN23",
+    "name": "Jharkhand",
+    "tl2": [
+     "IN23"
+    ]
+   },
+   {
+    "id": "IN24",
+    "name": "Manipur",
+    "tl2": [
+     "IN24"
+    ]
+   },
+   {
+    "id": "IN25",
+    "name": "Mizoram",
+    "tl2": [
+     "IN25"
+    ]
+   },
+   {
+    "id": "IN26",
+    "name": "Tripura",
+    "tl2": [
+     "IN26"
+    ]
+   },
+   {
+    "id": "IN27",
+    "name": "Odisha",
+    "tl2": [
+     "IN27"
+    ]
+   },
+   {
+    "id": "IN28",
+    "name": "Madhya Pradesh",
+    "tl2": [
+     "IN28"
+    ]
+   },
+   {
+    "id": "IN29",
+    "name": "Chhattisgarh",
+    "tl2": [
+     "IN29"
+    ]
+   },
+   {
+    "id": "IN30",
+    "name": "Andhra Pradesh",
+    "tl2": [
+     "IN30"
+    ]
+   },
+   {
+    "id": "IN31",
+    "name": "Karnataka",
+    "tl2": [
+     "IN31"
+    ]
+   },
+   {
+    "id": "IN32",
+    "name": "Goa",
+    "tl2": [
+     "IN32"
+    ]
+   },
+   {
+    "id": "IN33",
+    "name": "Tamil Nadu",
+    "tl2": [
+     "IN33"
+    ]
+   },
+   {
+    "id": "IN34",
+    "name": "Puducherry",
+    "tl2": [
+     "IN34"
+    ]
+   },
+   {
+    "id": "IN35",
+    "name": "Andaman and Nicobar Islands",
+    "tl2": [
+     "IN35"
+    ]
+   },
+   {
+    "id": "IN36",
+    "name": "Telangana",
+    "tl2": [
+     "IN36"
+    ]
+   }
+  ],
+  "note": "Ladakh is shown with Jammu and Kashmir. Lakshadweep and Dadra and Nagar Haveli and Daman and Diu have no figures."
+ },
+ "IRL": {
+  "level": "regional assembly areas",
+  "regions": [
+   {
+    "id": "IE04",
+    "name": "Northern and Western",
+    "tl2": [
+     "IE04"
+    ]
+   },
+   {
+    "id": "IE05",
+    "name": "Southern",
+    "tl2": [
+     "IE05"
+    ]
+   },
+   {
+    "id": "IE06",
+    "name": "Eastern and Midland",
+    "tl2": [
+     "IE06"
+    ]
+   }
+  ]
+ },
+ "ITA": {
+  "level": "regions and autonomous provinces",
+  "regions": [
+   {
+    "id": "ITC1",
+    "name": "Piedmont",
+    "tl2": [
+     "ITC1"
+    ]
+   },
+   {
+    "id": "ITC2",
+    "name": "Aosta Valley",
+    "tl2": [
+     "ITC2"
+    ]
+   },
+   {
+    "id": "ITC3",
+    "name": "Liguria",
+    "tl2": [
+     "ITC3"
+    ]
+   },
+   {
+    "id": "ITC4",
+    "name": "Lombardy",
+    "tl2": [
+     "ITC4"
+    ]
+   },
+   {
+    "id": "ITF1",
+    "name": "Abruzzo",
+    "tl2": [
+     "ITF1"
+    ]
+   },
+   {
+    "id": "ITF2",
+    "name": "Molise",
+    "tl2": [
+     "ITF2"
+    ]
+   },
+   {
+    "id": "ITF3",
+    "name": "Campania",
+    "tl2": [
+     "ITF3"
+    ]
+   },
+   {
+    "id": "ITF4",
+    "name": "Apulia",
+    "tl2": [
+     "ITF4"
+    ]
+   },
+   {
+    "id": "ITF5",
+    "name": "Basilicata",
+    "tl2": [
+     "ITF5"
+    ]
+   },
+   {
+    "id": "ITF6",
+    "name": "Calabria",
+    "tl2": [
+     "ITF6"
+    ]
+   },
+   {
+    "id": "ITG1",
+    "name": "Sicily",
+    "tl2": [
+     "ITG1"
+    ]
+   },
+   {
+    "id": "ITG2",
+    "name": "Sardinia",
+    "tl2": [
+     "ITG2"
+    ]
+   },
+   {
+    "id": "ITH1",
+    "name": "South Tyrol",
+    "tl2": [
+     "ITH1"
+    ]
+   },
+   {
+    "id": "ITH2",
+    "name": "Trentino",
+    "tl2": [
+     "ITH2"
+    ]
+   },
+   {
+    "id": "ITH3",
+    "name": "Veneto",
+    "tl2": [
+     "ITH3"
+    ]
+   },
+   {
+    "id": "ITH4",
+    "name": "Friuli-Venezia Giulia",
+    "tl2": [
+     "ITH4"
+    ]
+   },
+   {
+    "id": "ITH5",
+    "name": "Emilia-Romagna",
+    "tl2": [
+     "ITH5"
+    ]
+   },
+   {
+    "id": "ITI1",
+    "name": "Tuscany",
+    "tl2": [
+     "ITI1"
+    ]
+   },
+   {
+    "id": "ITI2",
+    "name": "Umbria",
+    "tl2": [
+     "ITI2"
+    ]
+   },
+   {
+    "id": "ITI3",
+    "name": "Marche",
+    "tl2": [
+     "ITI3"
+    ]
+   },
+   {
+    "id": "ITI4",
+    "name": "Lazio",
+    "tl2": [
+     "ITI4"
+    ]
+   }
+  ]
+ },
+ "JPN": {
+  "level": "groups of prefectures",
+  "regions": [
+   {
+    "id": "JPA",
+    "name": "Hokkaido",
+    "tl2": [
+     "JPA"
+    ]
+   },
+   {
+    "id": "JPB",
+    "name": "Tohoku",
+    "tl2": [
+     "JPB"
+    ]
+   },
+   {
+    "id": "JPC",
+    "name": "Northern-Kanto, Koshin",
+    "tl2": [
+     "JPC"
+    ]
+   },
+   {
+    "id": "JPD",
+    "name": "Southern-Kanto",
+    "tl2": [
+     "JPD"
+    ]
+   },
+   {
+    "id": "JPE",
+    "name": "Hokuriku",
+    "tl2": [
+     "JPE"
+    ]
+   },
+   {
+    "id": "JPF",
+    "name": "Tokai",
+    "tl2": [
+     "JPF"
+    ]
+   },
+   {
+    "id": "JPG",
+    "name": "Kinki",
+    "tl2": [
+     "JPG"
+    ]
+   },
+   {
+    "id": "JPH",
+    "name": "Chugoku",
+    "tl2": [
+     "JPH"
+    ]
+   },
+   {
+    "id": "JPI",
+    "name": "Shikoku",
+    "tl2": [
+     "JPI"
+    ]
+   },
+   {
+    "id": "JPJ",
+    "name": "Kyushu, Okinawa",
+    "tl2": [
+     "JPJ"
+    ]
+   }
+  ]
+ },
+ "KOR": {
+  "level": "groups of provinces",
+  "regions": [
+   {
+    "id": "KR01",
+    "name": "Capital Region",
+    "tl2": [
+     "KR01"
+    ]
+   },
+   {
+    "id": "KR02",
+    "name": "Gyeongnam Region",
+    "tl2": [
+     "KR02"
+    ]
+   },
+   {
+    "id": "KR03",
+    "name": "Gyeongbuk Region",
+    "tl2": [
+     "KR03"
+    ]
+   },
+   {
+    "id": "KR04",
+    "name": "Jeolla Region",
+    "tl2": [
+     "KR04"
+    ]
+   },
+   {
+    "id": "KR05",
+    "name": "Chungcheong Region",
+    "tl2": [
+     "KR05"
+    ]
+   },
+   {
+    "id": "KR06",
+    "name": "Gangwon",
+    "tl2": [
+     "KR06"
+    ]
+   },
+   {
+    "id": "KR07",
+    "name": "Jeju",
+    "tl2": [
+     "KR07"
+    ]
+   }
+  ]
+ },
+ "LTU": {
+  "level": "statistical regions",
+  "regions": [
+   {
+    "id": "LT01",
+    "name": "Vilnius",
+    "tl2": [
+     "LT01"
+    ]
+   },
+   {
+    "id": "LT02",
+    "name": "Central and Western Lithuania",
+    "tl2": [
+     "LT02"
+    ]
+   }
+  ]
+ },
+ "MEX": {
+  "level": "states",
+  "regions": [
+   {
+    "id": "ME01",
+    "name": "Aguascalientes",
+    "tl2": [
+     "ME01"
+    ]
+   },
+   {
+    "id": "ME02",
+    "name": "Baja California",
+    "tl2": [
+     "ME02"
+    ]
+   },
+   {
+    "id": "ME03",
+    "name": "Baja California Sur",
+    "tl2": [
+     "ME03"
+    ]
+   },
+   {
+    "id": "ME04",
+    "name": "Campeche",
+    "tl2": [
+     "ME04"
+    ]
+   },
+   {
+    "id": "ME05",
+    "name": "Coahuila",
+    "tl2": [
+     "ME05"
+    ]
+   },
+   {
+    "id": "ME06",
+    "name": "Colima",
+    "tl2": [
+     "ME06"
+    ]
+   },
+   {
+    "id": "ME07",
+    "name": "Chiapas",
+    "tl2": [
+     "ME07"
+    ]
+   },
+   {
+    "id": "ME08",
+    "name": "Chihuahua",
+    "tl2": [
+     "ME08"
+    ]
+   },
+   {
+    "id": "ME09",
+    "name": "Mexico City",
+    "tl2": [
+     "ME09"
+    ]
+   },
+   {
+    "id": "ME10",
+    "name": "Durango",
+    "tl2": [
+     "ME10"
+    ]
+   },
+   {
+    "id": "ME11",
+    "name": "Guanajuato",
+    "tl2": [
+     "ME11"
+    ]
+   },
+   {
+    "id": "ME12",
+    "name": "Guerrero",
+    "tl2": [
+     "ME12"
+    ]
+   },
+   {
+    "id": "ME13",
+    "name": "Hidalgo",
+    "tl2": [
+     "ME13"
+    ]
+   },
+   {
+    "id": "ME14",
+    "name": "Jalisco",
+    "tl2": [
+     "ME14"
+    ]
+   },
+   {
+    "id": "ME15",
+    "name": "State of Mexico",
+    "tl2": [
+     "ME15"
+    ]
+   },
+   {
+    "id": "ME16",
+    "name": "Michoacán",
+    "tl2": [
+     "ME16"
+    ]
+   },
+   {
+    "id": "ME17",
+    "name": "Morelos",
+    "tl2": [
+     "ME17"
+    ]
+   },
+   {
+    "id": "ME18",
+    "name": "Nayarit",
+    "tl2": [
+     "ME18"
+    ]
+   },
+   {
+    "id": "ME19",
+    "name": "Nuevo León",
+    "tl2": [
+     "ME19"
+    ]
+   },
+   {
+    "id": "ME20",
+    "name": "Oaxaca",
+    "tl2": [
+     "ME20"
+    ]
+   },
+   {
+    "id": "ME21",
+    "name": "Puebla",
+    "tl2": [
+     "ME21"
+    ]
+   },
+   {
+    "id": "ME22",
+    "name": "Querétaro",
+    "tl2": [
+     "ME22"
+    ]
+   },
+   {
+    "id": "ME23",
+    "name": "Quintana Roo",
+    "tl2": [
+     "ME23"
+    ]
+   },
+   {
+    "id": "ME24",
+    "name": "San Luis Potosí",
+    "tl2": [
+     "ME24"
+    ]
+   },
+   {
+    "id": "ME25",
+    "name": "Sinaloa",
+    "tl2": [
+     "ME25"
+    ]
+   },
+   {
+    "id": "ME26",
+    "name": "Sonora",
+    "tl2": [
+     "ME26"
+    ]
+   },
+   {
+    "id": "ME27",
+    "name": "Tabasco",
+    "tl2": [
+     "ME27"
+    ]
+   },
+   {
+    "id": "ME28",
+    "name": "Tamaulipas",
+    "tl2": [
+     "ME28"
+    ]
+   },
+   {
+    "id": "ME29",
+    "name": "Tlaxcala",
+    "tl2": [
+     "ME29"
+    ]
+   },
+   {
+    "id": "ME30",
+    "name": "Veracruz",
+    "tl2": [
+     "ME30"
+    ]
+   },
+   {
+    "id": "ME31",
+    "name": "Yucatán",
+    "tl2": [
+     "ME31"
+    ]
+   },
+   {
+    "id": "ME32",
+    "name": "Zacatecas",
+    "tl2": [
+     "ME32"
+    ]
+   }
+  ]
+ },
+ "NLD": {
+  "level": "provinces",
+  "regions": [
+   {
+    "id": "NL11",
+    "name": "Groningen",
+    "tl2": [
+     "NL11"
+    ]
+   },
+   {
+    "id": "NL12",
+    "name": "Friesland",
+    "tl2": [
+     "NL12"
+    ]
+   },
+   {
+    "id": "NL13",
+    "name": "Drenthe",
+    "tl2": [
+     "NL13"
+    ]
+   },
+   {
+    "id": "NL21",
+    "name": "Overijssel",
+    "tl2": [
+     "NL21"
+    ]
+   },
+   {
+    "id": "NL22",
+    "name": "Gelderland",
+    "tl2": [
+     "NL22"
+    ]
+   },
+   {
+    "id": "NL23",
+    "name": "Flevoland",
+    "tl2": [
+     "NL23"
+    ]
+   },
+   {
+    "id": "NL32",
+    "name": "North Holland",
+    "tl2": [
+     "NL32"
+    ]
+   },
+   {
+    "id": "NL34",
+    "name": "Zeeland",
+    "tl2": [
+     "NL34"
+    ]
+   },
+   {
+    "id": "NL35",
+    "name": "Utrecht",
+    "tl2": [
+     "NL35"
+    ]
+   },
+   {
+    "id": "NL36",
+    "name": "South Holland",
+    "tl2": [
+     "NL36"
+    ]
+   },
+   {
+    "id": "NL41",
+    "name": "North Brabant",
+    "tl2": [
+     "NL41"
+    ]
+   },
+   {
+    "id": "NL42",
+    "name": "Limburg",
+    "tl2": [
+     "NL42"
+    ]
+   }
+  ],
+  "note": "The Caribbean municipalities are not covered."
+ },
+ "NOR": {
+  "level": "statistical regions",
+  "regions": [
+   {
+    "id": "NO02",
+    "name": "Hedmark and Oppland",
+    "tl2": [
+     "NO02"
+    ]
+   },
+   {
+    "id": "NO06",
+    "name": "Trøndelag",
+    "tl2": [
+     "NO06"
+    ]
+   },
+   {
+    "id": "NO07",
+    "name": "Northern Norway",
+    "tl2": [
+     "NO07"
+    ]
+   },
+   {
+    "id": "NO08",
+    "name": "Oslo and Viken",
+    "tl2": [
+     "NO08"
+    ]
+   },
+   {
+    "id": "NO09",
+    "name": "Agder and Sør-Østlandet",
+    "tl2": [
+     "NO09"
+    ]
+   },
+   {
+    "id": "NO0A",
+    "name": "Western Norway",
+    "tl2": [
+     "NO0A"
+    ]
+   }
+  ],
+  "note": "Offshore oil and gas output is not assigned to any region, so the regions add up to well under national GDP. Svalbard and Jan Mayen have no figures.",
+  "min_cover": 0.5
+ },
+ "NZL": {
+  "level": "regions",
+  "regions": [
+   {
+    "id": "NZ11",
+    "name": "Northland",
+    "tl2": [
+     "NZ11"
+    ]
+   },
+   {
+    "id": "NZ12",
+    "name": "Auckland",
+    "tl2": [
+     "NZ12"
+    ]
+   },
+   {
+    "id": "NZ13",
+    "name": "Waikato",
+    "tl2": [
+     "NZ13"
+    ]
+   },
+   {
+    "id": "NZ14",
+    "name": "Bay of Plenty",
+    "tl2": [
+     "NZ14"
+    ]
+   },
+   {
+    "id": "NZ15",
+    "name": "Gisborne",
+    "tl2": [
+     "NZ15"
+    ]
+   },
+   {
+    "id": "NZ16",
+    "name": "Hawke's Bay",
+    "tl2": [
+     "NZ16"
+    ]
+   },
+   {
+    "id": "NZ17",
+    "name": "Taranaki",
+    "tl2": [
+     "NZ17"
+    ]
+   },
+   {
+    "id": "NZ18",
+    "name": "Manawatū-Whanganui",
+    "tl2": [
+     "NZ18"
+    ]
+   },
+   {
+    "id": "NZ19",
+    "name": "Wellington",
+    "tl2": [
+     "NZ19"
+    ]
+   },
+   {
+    "id": "NZ21",
+    "name": "Tasman, Nelson and Marlborough",
+    "tl2": [
+     "NZ21"
+    ]
+   },
+   {
+    "id": "NZ22",
+    "name": "West Coast",
+    "tl2": [
+     "NZ22"
+    ]
+   },
+   {
+    "id": "NZ23",
+    "name": "Canterbury",
+    "tl2": [
+     "NZ23"
+    ]
+   },
+   {
+    "id": "NZ24",
+    "name": "Otago",
+    "tl2": [
+     "NZ24"
+    ]
+   },
+   {
+    "id": "NZ25",
+    "name": "Southland",
+    "tl2": [
+     "NZ25"
+    ]
+   }
+  ],
+  "note": "The outlying islands have no figures of their own."
+ },
+ "PER": {
+  "level": "departments",
+  "regions": [
+   {
+    "id": "PE01",
+    "name": "Amazonas",
+    "tl2": [
+     "PE01"
+    ]
+   },
+   {
+    "id": "PE02",
+    "name": "Áncash",
+    "tl2": [
+     "PE02"
+    ]
+   },
+   {
+    "id": "PE03",
+    "name": "Apurímac",
+    "tl2": [
+     "PE03"
+    ]
+   },
+   {
+    "id": "PE04",
+    "name": "Arequipa",
+    "tl2": [
+     "PE04"
+    ]
+   },
+   {
+    "id": "PE05",
+    "name": "Ayacucho",
+    "tl2": [
+     "PE05"
+    ]
+   },
+   {
+    "id": "PE06",
+    "name": "Cajamarca",
+    "tl2": [
+     "PE06"
+    ]
+   },
+   {
+    "id": "PE07",
+    "name": "Callao",
+    "tl2": [
+     "PE07"
+    ]
+   },
+   {
+    "id": "PE08",
+    "name": "Cusco",
+    "tl2": [
+     "PE08"
+    ]
+   },
+   {
+    "id": "PE09",
+    "name": "Huancavelica",
+    "tl2": [
+     "PE09"
+    ]
+   },
+   {
+    "id": "PE10",
+    "name": "Huanuco",
+    "tl2": [
+     "PE10"
+    ]
+   },
+   {
+    "id": "PE11",
+    "name": "Ica",
+    "tl2": [
+     "PE11"
+    ]
+   },
+   {
+    "id": "PE12",
+    "name": "Junín",
+    "tl2": [
+     "PE12"
+    ]
+   },
+   {
+    "id": "PE13",
+    "name": "La Libertad",
+    "tl2": [
+     "PE13"
+    ]
+   },
+   {
+    "id": "PE14",
+    "name": "Lambayeque",
+    "tl2": [
+     "PE14"
+    ]
+   },
+   {
+    "id": "PE15",
+    "name": "Lima",
+    "tl2": [
+     "PE15"
+    ]
+   },
+   {
+    "id": "PE16",
+    "name": "Loreto",
+    "tl2": [
+     "PE16"
+    ]
+   },
+   {
+    "id": "PE17",
+    "name": "Madre de Dios",
+    "tl2": [
+     "PE17"
+    ]
+   },
+   {
+    "id": "PE18",
+    "name": "Moquegua",
+    "tl2": [
+     "PE18"
+    ]
+   },
+   {
+    "id": "PE19",
+    "name": "Pasco",
+    "tl2": [
+     "PE19"
+    ]
+   },
+   {
+    "id": "PE20",
+    "name": "Piura",
+    "tl2": [
+     "PE20"
+    ]
+   },
+   {
+    "id": "PE21",
+    "name": "Puno",
+    "tl2": [
+     "PE21"
+    ]
+   },
+   {
+    "id": "PE22",
+    "name": "San Martín",
+    "tl2": [
+     "PE22"
+    ]
+   },
+   {
+    "id": "PE23",
+    "name": "Tacna",
+    "tl2": [
+     "PE23"
+    ]
+   },
+   {
+    "id": "PE24",
+    "name": "Tumbes",
+    "tl2": [
+     "PE24"
+    ]
+   },
+   {
+    "id": "PE25",
+    "name": "Ucayali",
+    "tl2": [
+     "PE25"
+    ]
+   }
+  ]
+ },
+ "POL": {
+  "level": "voivodeships",
+  "regions": [
+   {
+    "id": "PL21",
+    "name": "Lesser Poland",
+    "tl2": [
+     "PL21"
+    ]
+   },
+   {
+    "id": "PL22",
+    "name": "Silesian",
+    "tl2": [
+     "PL22"
+    ]
+   },
+   {
+    "id": "PL41",
+    "name": "Greater Poland",
+    "tl2": [
+     "PL41"
+    ]
+   },
+   {
+    "id": "PL42",
+    "name": "West Pomeranian",
+    "tl2": [
+     "PL42"
+    ]
+   },
+   {
+    "id": "PL43",
+    "name": "Lubusz",
+    "tl2": [
+     "PL43"
+    ]
+   },
+   {
+    "id": "PL51",
+    "name": "Lower Silesian",
+    "tl2": [
+     "PL51"
+    ]
+   },
+   {
+    "id": "PL52",
+    "name": "Opole",
+    "tl2": [
+     "PL52"
+    ]
+   },
+   {
+    "id": "PL61",
+    "name": "Kuyavian-Pomeranian",
+    "tl2": [
+     "PL61"
+    ]
+   },
+   {
+    "id": "PL62",
+    "name": "Warmian-Masurian",
+    "tl2": [
+     "PL62"
+    ]
+   },
+   {
+    "id": "PL63",
+    "name": "Pomeranian",
+    "tl2": [
+     "PL63"
+    ]
+   },
+   {
+    "id": "PL71",
+    "name": "Łódź",
+    "tl2": [
+     "PL71"
+    ]
+   },
+   {
+    "id": "PL72",
+    "name": "Świętokrzyskie",
+    "tl2": [
+     "PL72"
+    ]
+   },
+   {
+    "id": "PL81",
+    "name": "Lublin",
+    "tl2": [
+     "PL81"
+    ]
+   },
+   {
+    "id": "PL82",
+    "name": "Podkarpackie",
+    "tl2": [
+     "PL82"
+    ]
+   },
+   {
+    "id": "PL84",
+    "name": "Podlaskie",
+    "tl2": [
+     "PL84"
+    ]
+   },
+   {
+    "id": "PL91+PL92",
+    "name": "Masovian",
+    "tl2": [
+     "PL91",
+     "PL92"
+    ]
+   }
+  ],
+  "note": "Warsaw and the rest of Masovia are reported separately by the OECD and are added together here."
+ },
+ "ROU": {
+  "level": "development regions",
+  "regions": [
+   {
+    "id": "RO11",
+    "name": "North West",
+    "tl2": [
+     "RO11"
+    ]
+   },
+   {
+    "id": "RO12",
+    "name": "Center",
+    "tl2": [
+     "RO12"
+    ]
+   },
+   {
+    "id": "RO21",
+    "name": "North East",
+    "tl2": [
+     "RO21"
+    ]
+   },
+   {
+    "id": "RO22",
+    "name": "South East",
+    "tl2": [
+     "RO22"
+    ]
+   },
+   {
+    "id": "RO31",
+    "name": "South - Muntenia",
+    "tl2": [
+     "RO31"
+    ]
+   },
+   {
+    "id": "RO32",
+    "name": "Bucharest - Ilfov",
+    "tl2": [
+     "RO32"
+    ]
+   },
+   {
+    "id": "RO41",
+    "name": "South West Oltenia",
+    "tl2": [
+     "RO41"
+    ]
+   },
+   {
+    "id": "RO42",
+    "name": "West",
+    "tl2": [
+     "RO42"
+    ]
+   }
+  ]
+ },
+ "RUS": {
+  "level": "federal subjects",
+  "regions": [
+   {
+    "id": "RU01",
+    "name": "Belgorod",
+    "tl2": [
+     "RU01"
+    ]
+   },
+   {
+    "id": "RU02",
+    "name": "Bryansk",
+    "tl2": [
+     "RU02"
+    ]
+   },
+   {
+    "id": "RU03",
+    "name": "Vladimir",
+    "tl2": [
+     "RU03"
+    ]
+   },
+   {
+    "id": "RU04",
+    "name": "Voronezh",
+    "tl2": [
+     "RU04"
+    ]
+   },
+   {
+    "id": "RU05",
+    "name": "Ivanovo",
+    "tl2": [
+     "RU05"
+    ]
+   },
+   {
+    "id": "RU06",
+    "name": "Kaluga",
+    "tl2": [
+     "RU06"
+    ]
+   },
+   {
+    "id": "RU07",
+    "name": "Kostroma",
+    "tl2": [
+     "RU07"
+    ]
+   },
+   {
+    "id": "RU08",
+    "name": "Kursk",
+    "tl2": [
+     "RU08"
+    ]
+   },
+   {
+    "id": "RU09",
+    "name": "Lipetsk",
+    "tl2": [
+     "RU09"
+    ]
+   },
+   {
+    "id": "RU10",
+    "name": "Moscow Oblast",
+    "tl2": [
+     "RU10"
+    ]
+   },
+   {
+    "id": "RU11",
+    "name": "Oryol",
+    "tl2": [
+     "RU11"
+    ]
+   },
+   {
+    "id": "RU12",
+    "name": "Ryazan",
+    "tl2": [
+     "RU12"
+    ]
+   },
+   {
+    "id": "RU13",
+    "name": "Smolensk",
+    "tl2": [
+     "RU13"
+    ]
+   },
+   {
+    "id": "RU14",
+    "name": "Tambov",
+    "tl2": [
+     "RU14"
+    ]
+   },
+   {
+    "id": "RU15",
+    "name": "Tver",
+    "tl2": [
+     "RU15"
+    ]
+   },
+   {
+    "id": "RU16",
+    "name": "Tula",
+    "tl2": [
+     "RU16"
+    ]
+   },
+   {
+    "id": "RU17",
+    "name": "Yaroslavl",
+    "tl2": [
+     "RU17"
+    ]
+   },
+   {
+    "id": "RU18",
+    "name": "City of Moscow",
+    "tl2": [
+     "RU18"
+    ]
+   },
+   {
+    "id": "RU19",
+    "name": "Karelia",
+    "tl2": [
+     "RU19"
+    ]
+   },
+   {
+    "id": "RU20",
+    "name": "Komi Republic",
+    "tl2": [
+     "RU20"
+    ]
+   },
+   {
+    "id": "RU21",
+    "name": "Arkhangelsk (with Nenets)",
+    "tl2": [
+     "RU21"
+    ]
+   },
+   {
+    "id": "RU23",
+    "name": "Vologda",
+    "tl2": [
+     "RU23"
+    ]
+   },
+   {
+    "id": "RU24",
+    "name": "Kaliningrad",
+    "tl2": [
+     "RU24"
+    ]
+   },
+   {
+    "id": "RU25",
+    "name": "Leningrad",
+    "tl2": [
+     "RU25"
+    ]
+   },
+   {
+    "id": "RU26",
+    "name": "Murmansk",
+    "tl2": [
+     "RU26"
+    ]
+   },
+   {
+    "id": "RU27",
+    "name": "Novgorod",
+    "tl2": [
+     "RU27"
+    ]
+   },
+   {
+    "id": "RU28",
+    "name": "Pskov",
+    "tl2": [
+     "RU28"
+    ]
+   },
+   {
+    "id": "RU29",
+    "name": "Saint Petersburg",
+    "tl2": [
+     "RU29"
+    ]
+   },
+   {
+    "id": "RU30",
+    "name": "Republic of Adygea",
+    "tl2": [
+     "RU30"
+    ]
+   },
+   {
+    "id": "RU31",
+    "name": "Republic of Kalmykia",
+    "tl2": [
+     "RU31"
+    ]
+   },
+   {
+    "id": "RU32",
+    "name": "Krasnodar Krai",
+    "tl2": [
+     "RU32"
+    ]
+   },
+   {
+    "id": "RU33",
+    "name": "Astrakhan",
+    "tl2": [
+     "RU33"
+    ]
+   },
+   {
+    "id": "RU34",
+    "name": "Volgograd",
+    "tl2": [
+     "RU34"
+    ]
+   },
+   {
+    "id": "RU35",
+    "name": "Rostov",
+    "tl2": [
+     "RU35"
+    ]
+   },
+   {
+    "id": "RU36",
+    "name": "Republic of Dagestan",
+    "tl2": [
+     "RU36"
+    ]
+   },
+   {
+    "id": "RU37",
+    "name": "Republic of Ingushetia",
+    "tl2": [
+     "RU37"
+    ]
+   },
+   {
+    "id": "RU38",
+    "name": "Kabardino-Balkaria",
+    "tl2": [
+     "RU38"
+    ]
+   },
+   {
+    "id": "RU39",
+    "name": "Karachay-Cherkess Republic",
+    "tl2": [
+     "RU39"
+    ]
+   },
+   {
+    "id": "RU40",
+    "name": "Republic of North Ossetia-Alania",
+    "tl2": [
+     "RU40"
+    ]
+   },
+   {
+    "id": "RU41",
+    "name": "Chechen Republic",
+    "tl2": [
+     "RU41"
+    ]
+   },
+   {
+    "id": "RU42",
+    "name": "Stavropol Krai",
+    "tl2": [
+     "RU42"
+    ]
+   },
+   {
+    "id": "RU43",
+    "name": "Bashkortostan",
+    "tl2": [
+     "RU43"
+    ]
+   },
+   {
+    "id": "RU44",
+    "name": "Mari El Republic",
+    "tl2": [
+     "RU44"
+    ]
+   },
+   {
+    "id": "RU45",
+    "name": "Republic of Mordovia",
+    "tl2": [
+     "RU45"
+    ]
+   },
+   {
+    "id": "RU46",
+    "name": "Republic of Tatarstan",
+    "tl2": [
+     "RU46"
+    ]
+   },
+   {
+    "id": "RU47",
+    "name": "Udmurt Republic",
+    "tl2": [
+     "RU47"
+    ]
+   },
+   {
+    "id": "RU48",
+    "name": "Chuvash Republic",
+    "tl2": [
+     "RU48"
+    ]
+   },
+   {
+    "id": "RU49",
+    "name": "Perm Krai",
+    "tl2": [
+     "RU49"
+    ]
+   },
+   {
+    "id": "RU50",
+    "name": "Kirov",
+    "tl2": [
+     "RU50"
+    ]
+   },
+   {
+    "id": "RU51",
+    "name": "Nizhny Novgorod",
+    "tl2": [
+     "RU51"
+    ]
+   },
+   {
+    "id": "RU52",
+    "name": "Orenburg",
+    "tl2": [
+     "RU52"
+    ]
+   },
+   {
+    "id": "RU53",
+    "name": "Penza",
+    "tl2": [
+     "RU53"
+    ]
+   },
+   {
+    "id": "RU54",
+    "name": "Samara",
+    "tl2": [
+     "RU54"
+    ]
+   },
+   {
+    "id": "RU55",
+    "name": "Saratov",
+    "tl2": [
+     "RU55"
+    ]
+   },
+   {
+    "id": "RU56",
+    "name": "Ulyanovsk",
+    "tl2": [
+     "RU56"
+    ]
+   },
+   {
+    "id": "RU57",
+    "name": "Kurgan",
+    "tl2": [
+     "RU57"
+    ]
+   },
+   {
+    "id": "RU58",
+    "name": "Sverdlovsk",
+    "tl2": [
+     "RU58"
+    ]
+   },
+   {
+    "id": "RU59",
+    "name": "Tyumen (with Khanty-Mansi and Yamalo-Nenets)",
+    "tl2": [
+     "RU59"
+    ]
+   },
+   {
+    "id": "RU62",
+    "name": "Chelyabinsk",
+    "tl2": [
+     "RU62"
+    ]
+   },
+   {
+    "id": "RU63",
+    "name": "Altai Republic",
+    "tl2": [
+     "RU63"
+    ]
+   },
+   {
+    "id": "RU64",
+    "name": "Republic of Buryatia",
+    "tl2": [
+     "RU64"
+    ]
+   },
+   {
+    "id": "RU65",
+    "name": "Tuva Republic",
+    "tl2": [
+     "RU65"
+    ]
+   },
+   {
+    "id": "RU66",
+    "name": "Republic of Khakassia",
+    "tl2": [
+     "RU66"
+    ]
+   },
+   {
+    "id": "RU67",
+    "name": "Altai Krai",
+    "tl2": [
+     "RU67"
+    ]
+   },
+   {
+    "id": "RU68",
+    "name": "Zabaykalsky Krai",
+    "tl2": [
+     "RU68"
+    ]
+   },
+   {
+    "id": "RU69",
+    "name": "Krasnoyarsk Krai",
+    "tl2": [
+     "RU69"
+    ]
+   },
+   {
+    "id": "RU70",
+    "name": "Irkutsk",
+    "tl2": [
+     "RU70"
+    ]
+   },
+   {
+    "id": "RU71",
+    "name": "Kemerovo",
+    "tl2": [
+     "RU71"
+    ]
+   },
+   {
+    "id": "RU72",
+    "name": "Novosibirsk",
+    "tl2": [
+     "RU72"
+    ]
+   },
+   {
+    "id": "RU73",
+    "name": "Omsk",
+    "tl2": [
+     "RU73"
+    ]
+   },
+   {
+    "id": "RU74",
+    "name": "Tomsk",
+    "tl2": [
+     "RU74"
+    ]
+   },
+   {
+    "id": "RU75",
+    "name": "Sakha Republic",
+    "tl2": [
+     "RU75"
+    ]
+   },
+   {
+    "id": "RU76",
+    "name": "Kamchatka Krai",
+    "tl2": [
+     "RU76"
+    ]
+   },
+   {
+    "id": "RU77",
+    "name": "Primorsky Krai",
+    "tl2": [
+     "RU77"
+    ]
+   },
+   {
+    "id": "RU78",
+    "name": "Khabarovsk Krai",
+    "tl2": [
+     "RU78"
+    ]
+   },
+   {
+    "id": "RU79",
+    "name": "Amur",
+    "tl2": [
+     "RU79"
+    ]
+   },
+   {
+    "id": "RU80",
+    "name": "Magadan",
+    "tl2": [
+     "RU80"
+    ]
+   },
+   {
+    "id": "RU81",
+    "name": "Sakhalin",
+    "tl2": [
+     "RU81"
+    ]
+   },
+   {
+    "id": "RU82",
+    "name": "Jewish Autonomous",
+    "tl2": [
+     "RU82"
+    ]
+   },
+   {
+    "id": "RU83",
+    "name": "Chukotka Autonomous Okrug",
+    "tl2": [
+     "RU83"
+    ]
+   }
+  ],
+  "note": "Regional figures end in 2019. Tyumen and Arkhangelsk include their autonomous okrugs, as in the source. Crimea and Sevastopol are not covered.",
+  "hide_cover": true,
+  "min_cover": 0.9
+ },
+ "SRB": {
+  "level": "statistical regions",
+  "regions": [
+   {
+    "id": "RS11",
+    "name": "Belgrade",
+    "tl2": [
+     "RS11"
+    ]
+   },
+   {
+    "id": "RS12",
+    "name": "Vojvodina region",
+    "tl2": [
+     "RS12"
+    ]
+   },
+   {
+    "id": "RS21",
+    "name": "Region of Šumadija and Western Serbia",
+    "tl2": [
+     "RS21"
+    ]
+   },
+   {
+    "id": "RS22",
+    "name": "Region of Southern and Eastern Serbia",
+    "tl2": [
+     "RS22"
+    ]
+   }
+  ]
+ },
+ "SVK": {
+  "level": "statistical regions",
+  "regions": [
+   {
+    "id": "SK01",
+    "name": "Bratislava",
+    "tl2": [
+     "SK01"
+    ]
+   },
+   {
+    "id": "SK02",
+    "name": "West Slovakia",
+    "tl2": [
+     "SK02"
+    ]
+   },
+   {
+    "id": "SK03",
+    "name": "Central Slovakia",
+    "tl2": [
+     "SK03"
+    ]
+   },
+   {
+    "id": "SK04",
+    "name": "East Slovakia",
+    "tl2": [
+     "SK04"
+    ]
+   }
+  ]
+ },
+ "SVN": {
+  "level": "cohesion regions",
+  "regions": [
+   {
+    "id": "SI03",
+    "name": "Eastern Slovenia",
+    "tl2": [
+     "SI03"
+    ]
+   },
+   {
+    "id": "SI04",
+    "name": "Western Slovenia",
+    "tl2": [
+     "SI04"
+    ]
+   }
+  ]
+ },
+ "SWE": {
+  "level": "national areas",
+  "regions": [
+   {
+    "id": "SE11",
+    "name": "Stockholm",
+    "tl2": [
+     "SE11"
+    ]
+   },
+   {
+    "id": "SE12",
+    "name": "Eastern Central Sweden",
+    "tl2": [
+     "SE12"
+    ]
+   },
+   {
+    "id": "SE21",
+    "name": "Småland with Islands",
+    "tl2": [
+     "SE21"
+    ]
+   },
+   {
+    "id": "SE22",
+    "name": "South Sweden",
+    "tl2": [
+     "SE22"
+    ]
+   },
+   {
+    "id": "SE23",
+    "name": "West Sweden",
+    "tl2": [
+     "SE23"
+    ]
+   },
+   {
+    "id": "SE31",
+    "name": "Northern Central Sweden",
+    "tl2": [
+     "SE31"
+    ]
+   },
+   {
+    "id": "SE32",
+    "name": "Central Norrland",
+    "tl2": [
+     "SE32"
+    ]
+   },
+   {
+    "id": "SE33",
+    "name": "Upper Norrland",
+    "tl2": [
+     "SE33"
+    ]
+   }
+  ]
+ },
+ "TUR": {
+  "level": "statistical subregions",
+  "regions": [
+   {
+    "id": "TR10",
+    "name": "Istanbul",
+    "tl2": [
+     "TR10"
+    ]
+   },
+   {
+    "id": "TR21",
+    "name": "Western Marmara - North",
+    "tl2": [
+     "TR21"
+    ]
+   },
+   {
+    "id": "TR22",
+    "name": "Western Marmara - South",
+    "tl2": [
+     "TR22"
+    ]
+   },
+   {
+    "id": "TR31",
+    "name": "İzmir",
+    "tl2": [
+     "TR31"
+    ]
+   },
+   {
+    "id": "TR32",
+    "name": "Aegean - South",
+    "tl2": [
+     "TR32"
+    ]
+   },
+   {
+    "id": "TR33",
+    "name": "Aegean - North",
+    "tl2": [
+     "TR33"
+    ]
+   },
+   {
+    "id": "TR41",
+    "name": "Eastern Marmara - South",
+    "tl2": [
+     "TR41"
+    ]
+   },
+   {
+    "id": "TR42",
+    "name": "Eastern Marmara - North",
+    "tl2": [
+     "TR42"
+    ]
+   },
+   {
+    "id": "TR51",
+    "name": "Ankara",
+    "tl2": [
+     "TR51"
+    ]
+   },
+   {
+    "id": "TR52",
+    "name": "Western Anatolia - South",
+    "tl2": [
+     "TR52"
+    ]
+   },
+   {
+    "id": "TR61",
+    "name": "Mediterranean region - West",
+    "tl2": [
+     "TR61"
+    ]
+   },
+   {
+    "id": "TR62",
+    "name": "Mediterranean region - Middle",
+    "tl2": [
+     "TR62"
+    ]
+   },
+   {
+    "id": "TR63",
+    "name": "Mediterranean region - East",
+    "tl2": [
+     "TR63"
+    ]
+   },
+   {
+    "id": "TR71",
+    "name": "Central Anatolia - Middle",
+    "tl2": [
+     "TR71"
+    ]
+   },
+   {
+    "id": "TR72",
+    "name": "Central Anatolia - East",
+    "tl2": [
+     "TR72"
+    ]
+   },
+   {
+    "id": "TR81",
+    "name": "Western Black Sea - West",
+    "tl2": [
+     "TR81"
+    ]
+   },
+   {
+    "id": "TR82",
+    "name": "Western Black Sea - Middle",
+    "tl2": [
+     "TR82"
+    ]
+   },
+   {
+    "id": "TR83",
+    "name": "Western Black Sea - East",
+    "tl2": [
+     "TR83"
+    ]
+   },
+   {
+    "id": "TR90",
+    "name": "Eastern Black Sea",
+    "tl2": [
+     "TR90"
+    ]
+   },
+   {
+    "id": "TRA1",
+    "name": "Northeast Anatolia - West",
+    "tl2": [
+     "TRA1"
+    ]
+   },
+   {
+    "id": "TRA2",
+    "name": "Northeast Anatolia - East",
+    "tl2": [
+     "TRA2"
+    ]
+   },
+   {
+    "id": "TRB1",
+    "name": "Central East Anatolia - West",
+    "tl2": [
+     "TRB1"
+    ]
+   },
+   {
+    "id": "TRB2",
+    "name": "Central East Anatolia - East",
+    "tl2": [
+     "TRB2"
+    ]
+   },
+   {
+    "id": "TRC1",
+    "name": "Southeast Anatolia - West",
+    "tl2": [
+     "TRC1"
+    ]
+   },
+   {
+    "id": "TRC2",
+    "name": "Southeast Anatolia - Middle",
+    "tl2": [
+     "TRC2"
+    ]
+   },
+   {
+    "id": "TRC3",
+    "name": "Southeast Anatolia - East",
+    "tl2": [
+     "TRC3"
+    ]
+   }
+  ]
+ },
+ "USA": {
+  "level": "states and the District of Columbia",
+  "regions": [
+   {
+    "id": "US01",
+    "name": "Alabama",
+    "tl2": [
+     "US01"
+    ]
+   },
+   {
+    "id": "US02",
+    "name": "Alaska",
+    "tl2": [
+     "US02"
+    ]
+   },
+   {
+    "id": "US04",
+    "name": "Arizona",
+    "tl2": [
+     "US04"
+    ]
+   },
+   {
+    "id": "US05",
+    "name": "Arkansas",
+    "tl2": [
+     "US05"
+    ]
+   },
+   {
+    "id": "US06",
+    "name": "California",
+    "tl2": [
+     "US06"
+    ]
+   },
+   {
+    "id": "US08",
+    "name": "Colorado",
+    "tl2": [
+     "US08"
+    ]
+   },
+   {
+    "id": "US09",
+    "name": "Connecticut",
+    "tl2": [
+     "US09"
+    ]
+   },
+   {
+    "id": "US10",
+    "name": "Delaware",
+    "tl2": [
+     "US10"
+    ]
+   },
+   {
+    "id": "US11",
+    "name": "District of Columbia",
+    "tl2": [
+     "US11"
+    ]
+   },
+   {
+    "id": "US12",
+    "name": "Florida",
+    "tl2": [
+     "US12"
+    ]
+   },
+   {
+    "id": "US13",
+    "name": "Georgia",
+    "tl2": [
+     "US13"
+    ]
+   },
+   {
+    "id": "US15",
+    "name": "Hawaii",
+    "tl2": [
+     "US15"
+    ]
+   },
+   {
+    "id": "US16",
+    "name": "Idaho",
+    "tl2": [
+     "US16"
+    ]
+   },
+   {
+    "id": "US17",
+    "name": "Illinois",
+    "tl2": [
+     "US17"
+    ]
+   },
+   {
+    "id": "US18",
+    "name": "Indiana",
+    "tl2": [
+     "US18"
+    ]
+   },
+   {
+    "id": "US19",
+    "name": "Iowa",
+    "tl2": [
+     "US19"
+    ]
+   },
+   {
+    "id": "US20",
+    "name": "Kansas",
+    "tl2": [
+     "US20"
+    ]
+   },
+   {
+    "id": "US21",
+    "name": "Kentucky",
+    "tl2": [
+     "US21"
+    ]
+   },
+   {
+    "id": "US22",
+    "name": "Louisiana",
+    "tl2": [
+     "US22"
+    ]
+   },
+   {
+    "id": "US23",
+    "name": "Maine",
+    "tl2": [
+     "US23"
+    ]
+   },
+   {
+    "id": "US24",
+    "name": "Maryland",
+    "tl2": [
+     "US24"
+    ]
+   },
+   {
+    "id": "US25",
+    "name": "Massachusetts",
+    "tl2": [
+     "US25"
+    ]
+   },
+   {
+    "id": "US26",
+    "name": "Michigan",
+    "tl2": [
+     "US26"
+    ]
+   },
+   {
+    "id": "US27",
+    "name": "Minnesota",
+    "tl2": [
+     "US27"
+    ]
+   },
+   {
+    "id": "US28",
+    "name": "Mississippi",
+    "tl2": [
+     "US28"
+    ]
+   },
+   {
+    "id": "US29",
+    "name": "Missouri",
+    "tl2": [
+     "US29"
+    ]
+   },
+   {
+    "id": "US30",
+    "name": "Montana",
+    "tl2": [
+     "US30"
+    ]
+   },
+   {
+    "id": "US31",
+    "name": "Nebraska",
+    "tl2": [
+     "US31"
+    ]
+   },
+   {
+    "id": "US32",
+    "name": "Nevada",
+    "tl2": [
+     "US32"
+    ]
+   },
+   {
+    "id": "US33",
+    "name": "New Hampshire",
+    "tl2": [
+     "US33"
+    ]
+   },
+   {
+    "id": "US34",
+    "name": "New Jersey",
+    "tl2": [
+     "US34"
+    ]
+   },
+   {
+    "id": "US35",
+    "name": "New Mexico",
+    "tl2": [
+     "US35"
+    ]
+   },
+   {
+    "id": "US36",
+    "name": "New York",
+    "tl2": [
+     "US36"
+    ]
+   },
+   {
+    "id": "US37",
+    "name": "North Carolina",
+    "tl2": [
+     "US37"
+    ]
+   },
+   {
+    "id": "US38",
+    "name": "North Dakota",
+    "tl2": [
+     "US38"
+    ]
+   },
+   {
+    "id": "US39",
+    "name": "Ohio",
+    "tl2": [
+     "US39"
+    ]
+   },
+   {
+    "id": "US40",
+    "name": "Oklahoma",
+    "tl2": [
+     "US40"
+    ]
+   },
+   {
+    "id": "US41",
+    "name": "Oregon",
+    "tl2": [
+     "US41"
+    ]
+   },
+   {
+    "id": "US42",
+    "name": "Pennsylvania",
+    "tl2": [
+     "US42"
+    ]
+   },
+   {
+    "id": "US44",
+    "name": "Rhode Island",
+    "tl2": [
+     "US44"
+    ]
+   },
+   {
+    "id": "US45",
+    "name": "South Carolina",
+    "tl2": [
+     "US45"
+    ]
+   },
+   {
+    "id": "US46",
+    "name": "South Dakota",
+    "tl2": [
+     "US46"
+    ]
+   },
+   {
+    "id": "US47",
+    "name": "Tennessee",
+    "tl2": [
+     "US47"
+    ]
+   },
+   {
+    "id": "US48",
+    "name": "Texas",
+    "tl2": [
+     "US48"
+    ]
+   },
+   {
+    "id": "US49",
+    "name": "Utah",
+    "tl2": [
+     "US49"
+    ]
+   },
+   {
+    "id": "US50",
+    "name": "Vermont",
+    "tl2": [
+     "US50"
+    ]
+   },
+   {
+    "id": "US51",
+    "name": "Virginia",
+    "tl2": [
+     "US51"
+    ]
+   },
+   {
+    "id": "US53",
+    "name": "Washington",
+    "tl2": [
+     "US53"
+    ]
+   },
+   {
+    "id": "US54",
+    "name": "West Virginia",
+    "tl2": [
+     "US54"
+    ]
+   },
+   {
+    "id": "US55",
+    "name": "Wisconsin",
+    "tl2": [
+     "US55"
+    ]
+   },
+   {
+    "id": "US56",
+    "name": "Wyoming",
+    "tl2": [
+     "US56"
+    ]
+   }
+  ]
+ },
+ "ZAF": {
+  "level": "provinces",
+  "regions": [
+   {
+    "id": "ZA01",
+    "name": "Eastern Cape",
+    "tl2": [
+     "ZA01"
+    ]
+   },
+   {
+    "id": "ZA02",
+    "name": "Free State",
+    "tl2": [
+     "ZA02"
+    ]
+   },
+   {
+    "id": "ZA03",
+    "name": "Gauteng",
+    "tl2": [
+     "ZA03"
+    ]
+   },
+   {
+    "id": "ZA04",
+    "name": "KwaZulu-Natal",
+    "tl2": [
+     "ZA04"
+    ]
+   },
+   {
+    "id": "ZA05",
+    "name": "Limpopo",
+    "tl2": [
+     "ZA05"
+    ]
+   },
+   {
+    "id": "ZA06",
+    "name": "Mpumalanga",
+    "tl2": [
+     "ZA06"
+    ]
+   },
+   {
+    "id": "ZA07",
+    "name": "Northern Cape",
+    "tl2": [
+     "ZA07"
+    ]
+   },
+   {
+    "id": "ZA08",
+    "name": "North West",
+    "tl2": [
+     "ZA08"
+    ]
+   },
+   {
+    "id": "ZA09",
+    "name": "Western Cape",
+    "tl2": [
+     "ZA09"
+    ]
+   }
+  ]
+ }
+}
