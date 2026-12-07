@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent                            # the scripts/
 
 STEPS = [                                                         # (name, script, what it writes), in the order they must run
     ("data", "build_data.py", "data/countries.json: population, GDP, growth, buying power and the facts in each profile"),
+    ("indicators", "build_indicators.py", "data/indicators.json: the health, people, development and environment series in the More menu"),
     ("regions", "build_regions.py", "data/regions/: figures for the regions inside 42 countries"),
     ("trade", "build_trade.py", "data/trade.json: each country's largest trading partners"),
     ("timezones", "build_timezones.py", "data/timezones.json: the time zones each country keeps"),

@@ -409,3 +409,16 @@ dialog::backdrop{background:rgba(10,15,20,.45)}
 .tip .estnote{color:var(--ink);font-style:italic}
 .callout.buy b{color:var(--ink);font-weight:600}
 .dlg-built .linkish{color:var(--ink)}
+
+/* ---- more indicators: two extra colour ramps (ochre m, blue b), the menu, and the full-width tile ---- */
+:root{--m0:oklch(.95 .035 92);--m1:oklch(.89 .07 86);--m2:oklch(.81 .105 78);--m3:oklch(.71 .125 68);--m4:oklch(.6 .13 58);--m5:oklch(.48 .115 50);--m6:oklch(.35 .09 45);--b0:oklch(.94 .025 240);--b1:oklch(.88 .05 240);--b2:oklch(.8 .08 242);--b3:oklch(.7 .11 245);--b4:oklch(.59 .13 250);--b5:oklch(.47 .13 255);--b6:oklch(.34 .11 260)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--m0:oklch(.3 .035 50);--m1:oklch(.38 .06 55);--m2:oklch(.46 .085 60);--m3:oklch(.55 .105 68);--m4:oklch(.65 .12 75);--m5:oklch(.76 .12 82);--m6:oklch(.88 .09 90);--b0:oklch(.3 .04 255);--b1:oklch(.38 .07 255);--b2:oklch(.46 .1 252);--b3:oklch(.55 .12 250);--b4:oklch(.65 .13 247);--b5:oklch(.76 .11 243);--b6:oklch(.88 .07 240)}}
+:root[data-theme="dark"]{--m0:oklch(.3 .035 50);--m1:oklch(.38 .06 55);--m2:oklch(.46 .085 60);--m3:oklch(.55 .105 68);--m4:oklch(.65 .12 75);--m5:oklch(.76 .12 82);--m6:oklch(.88 .09 90);--b0:oklch(.3 .04 255);--b1:oklch(.38 .07 255);--b2:oklch(.46 .1 252);--b3:oklch(.55 .12 250);--b4:oklch(.65 .13 247);--b5:oklch(.76 .11 243);--b6:oklch(.88 .07 240)}
+.lens select{border:0;background:transparent;border-radius:5px;padding:5px 8px;color:var(--ink2);font:inherit;cursor:pointer;max-width:13em}
+.lens select:hover{color:var(--ink)}
+.lens select.on{background:var(--ink);color:var(--paper)}
+.lens select:disabled{opacity:.45;cursor:default}
+.lens select option,.lens select optgroup{background:var(--panel);color:var(--ink)}
+.tile.wide{grid-column:1/-1}
+.tile.wide .s em{display:inline-block;margin-top:3px;line-height:1.35}
+@media (max-width:560px){.lens select{flex:1 1 100%;max-width:none;padding:6px 8px;border-top:1px solid var(--line);border-radius:0 0 5px 5px;text-align:center}}

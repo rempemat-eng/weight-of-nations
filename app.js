@@ -2,7 +2,7 @@
 
    Data: everything is read from data/ (written by scripts/, never by hand; see MAINTAINING.md).
      countries.json, world.json, flags.json   loaded before anything is drawn
-     regions/, trade.json, timezones.json, estimates.json   loaded afterwards, each by its own section
+     regions/, trade.json, timezones.json, estimates.json, indicators.json   loaded afterwards, each by its own section
 
    How the file hangs together:
      state     the one record of what is on screen; set...() functions change it and call refresh()
@@ -11,7 +11,7 @@
 
    Sections, in order (search for the name between dashes):
      small helpers | numbers and words | data access | the indicators | map | globe | highlighting | tooltip |
-     regions within a country | fun facts | estimates | time zones | fresh figures | trade | legend | small charts |
+     regions within a country | fun facts | more indicators | estimates | time zones | fresh figures | trade | legend | small charts |
      panel | table | bubbles | sources dialog | state changes | search | go */
 (function () {
 "use strict";
@@ -109,7 +109,7 @@ function start(countries, topo, FLAGS, saved) {
     for (let k = 1; k <= d.tol && i - k >= 0; k++) if (arr[i - k] != null) return {v: arr[i - k], y: d.years[i - k], old: true, j: i - k};
     return null;
   }
-  const snaps = {wb: new Map(), mp: new Map()}; let EST = null;
+  const snaps = {wb: new Map(), mp: new Map()}; let EST = null, MORE = null;
   function snap(i = state.i, d = D) {
     const cache = snaps[d.id]; if (cache.has(i)) return cache.get(i);
     const wPc = j => d.wGdp[j] * 1e6 / d.wPop[j], m = new Map(), ents = [], through = [];
@@ -127,6 +127,7 @@ function start(countries, topo, FLAGS, saved) {
       }
       if (o.pop) o.popShare = o.pop.v / d.wPop[o.pop.j] * 100;
       if (o.gdp) { o.gdpShare = o.gdp.v / d.wGdp[o.gdp.j] * 100; const p = s.pop[o.gdp.j]; if (p) { o.pc = o.gdp.v * 1e6 / p; o.rel = o.pc / wPc(o.gdp.j); } }
+      if (MORE && d.id === "wb" && c.x) for (const q of MORE.list) o[q.key] = at(d, c.x, q.key, i);
       m.set(c.iso, o); if (o.pop || o.gdp) ents.push(o);
     }
     for (const [c, u] of through) { const uo = m.get(u); if (uo) m.set(c.iso, Object.assign({}, uo, {c, via: uo.c})); }
@@ -215,10 +216,21 @@ function start(countries, topo, FLAGS, saved) {
   };
   const isLens = k => Object.prototype.hasOwnProperty.call(LENS, k);
   if (isLens(saved.lens)) state.lens = saved.lens;
-  /* the indicator buttons are made from the registry, so a new entry gets its button by itself */
-  $("#lens").replaceChildren(...Object.entries(LENS).map(([k, L]) => h("button", {type: "button", "data-lens": k, "aria-pressed": "false"}, L.short ? [h("i", {class: "lg"}, L.name), h("i", {class: "sm"}, L.short)] : L.name)));
+  const bootLens = state.lens, bootAsk = [saved.lens].concat(location.hash.slice(1).toLowerCase().split("-"));
+  /* the indicator buttons are made from the registry, so a new entry gets its button by itself;
+     entries from data/indicators.json (marked 'more') go into a menu after the buttons, under their group */
+  function buildLens() {
+    const all = Object.entries(LENS), kids = all.filter(([, L]) => !L.more).map(([k, L]) => h("button", {type: "button", "data-lens": k, "aria-pressed": "false"}, L.short ? [h("i", {class: "lg"}, L.name), h("i", {class: "sm"}, L.short)] : L.name));
+    const groups = d3.group(all.filter(([, L]) => L.more), ([, L]) => L.more.group);
+    if (groups.size) kids.push(h("select", {id: "lensMore", "aria-label": "More indicators", onchange: e => { if (e.target.value) setLens(e.target.value); }},
+      h("option", {value: ""}, "More…"), [...groups].map(([g, list]) => h("optgroup", {label: g}, list.map(([k, L]) => h("option", {value: k}, L.name))))));
+    $("#lens").replaceChildren(...kids);
+  }
+  buildLens();
   function syncLens() {
     if (LENS[state.lens].only && LENS[state.lens].only !== D.id) state.lens = LENS[state.lens].fallback;
+    const menu = $("#lensMore");
+    if (menu) { const on = !!LENS[state.lens].more; menu.value = on ? state.lens : ""; menu.classList.toggle("on", on); menu.disabled = D.id !== "wb"; menu.title = menu.disabled ? "These indicators start in 1960" : "Health, people, development and environment"; }
     for (const b of $$("#lens button")) { const L = LENS[b.dataset.lens], off = !!L.only && L.only !== D.id; b.setAttribute("aria-pressed", String(b.dataset.lens === state.lens)); b.disabled = off; b.title = off ? L.gone : L.hint || ""; }
   }
   const klass = (o, S) => { const L = LENS[state.lens], v = o ? L.val(o, S) : null; return v == null ? -1 : d3.bisectRight(L.breaks, v); };
@@ -501,14 +513,15 @@ function start(countries, topo, FLAGS, saved) {
       if (o && o.via) tip.append(h("p", {style: "margin:0 0 5px"}, `Today's ${c.name} is shown as part of it.`));
       if (!o || (!o.pop && !o.gdp)) tip.append(h("p", null, D.ser(c) ? `No figures for ${S.year}.` : D.id === "mp" ? "Not covered by the Maddison database." : "No World Bank figures. Click for facts and links."));
       else {
-        const yr = x => x && x.old ? h("small", null, " " + x.y) : null, on = k => state.lens === k ? "on" : null, life = withLife ? leAt(c, S.year) : null;
+        const yr = x => x && x.old ? h("small", null, " " + x.y) : null, on = k => state.lens === k ? "on" : null, life = withLife ? leAt(c, S.year) : null, Q = LENS[state.lens].more;
         tip.append(h("dl", null,
           h("dt", {class: on("pop")}, "Population"), h("dd", {class: "num"}, o.pop ? [fmtPop(o.pop.v), h("small", null, "  " + fmtShare(o.popShare)), yr(o.pop)] : "no data"),
           h("dt", {class: on("gdp")}, "GDP"), h("dd", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : o.est ? span2(o.est.gdp, estUSD) : "no data"),
           h("dt", {class: on("pc")}, "Per person"), h("dd", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel) + " world")] : o.est && o.est.pc ? span2(o.est.pc, estPc) : "no data"),
           o.ppp ? [h("dt", {class: on("ppp")}, "Buying power"), h("dd", {class: "num"}, fmtPc(o.ppp.v), h("small", null, "  " + fmtX(o.prel) + " world"))] : null,
           h("dt", {class: on("gr")}, S.year - (S.prev || S.year) > 1 ? "Growth a year" : "Growth"), h("dd", {class: "num"}, o.gr ? fmtGr(o.gr.v) : "no data"),
-          life != null ? [h("dt", null, "Life expectancy"), h("dd", {class: "num"}, life.toFixed(1) + " years")] : null));
+          life != null ? [h("dt", null, "Life expectancy"), h("dd", {class: "num"}, life.toFixed(1) + " years")] : null,
+          Q ? [h("dt", {class: "on"}, Q.short || Q.name), h("dd", {class: "num"}, o[Q.key] ? [fmtM(Q, o[Q.key].v), yr(o[Q.key])] : "no data")] : null));
         if (o.est) tip.append(h("p", {class: "estnote"}, `GDP is a range of estimates for ${o.est.year}, not an official figure.`));
         tip.append(h("p", null, `${S.year} · ${D.units} · shares of the world total`));
       }
@@ -745,6 +758,36 @@ function start(countries, topo, FLAGS, saved) {
   }
   const showFact = () => { renderInsight(); setPings(); };
   $("#fact").onclick = nextFact;
+
+  /* ---------- more indicators: everything in data/indicators.json becomes a lens (see sources/indicators.json) ---------- */
+  const fmtM = (q, v) => nf(v, q.dec) + (q.unit === "%" ? "%" : q.unit ? " " + q.unit : "");
+  const decimals = b => (String(b).split(".")[1] || "").length;
+  function moreLens(q) {
+    const k = q.key, get = o => o[k] ? o[k].v : null;
+    return {name: q.name, more: q, pre: q.ramp, breaks: q.breaks, only: "wb", fallback: "pop", val: get, raw: get, fmt: o => fmtM(q, o[k].v), bar: () => `var(--${q.ramp}4)`, top: q.top,
+      legend(S, ttl) {
+        const w = at(D, W.x, k, S.i);
+        ttl.append(`${q.name} in ${S.year}. ${q.what}` + (w ? ` World: ${fmtM(q, w.v)}.` : ""));
+        return {ticks: q.breaks.map(b => [nf(b, decimals(b)) + (q.unit === "%" ? "%" : ""), ""]),
+          note: `${q.source}.` + (q.note ? " " + q.note : "") + " Where a year has no figure, the latest one from the five years before is shown with its year."};
+      }};
+  }
+  const wideTile = (k, v, s, extra) => h("div", {class: "tile wide"}, h("div", {class: "k"}, k, extra), h("div", {class: "v num"}, v), s ? h("div", {class: "s"}, s) : null);
+  fetch("data/indicators.json").then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !j.list) return;
+    const pad = (q, a) => a && a.length ? new Array(q.from - W.years[0]).fill(null).concat(a) : null;
+    W.x = {};
+    for (const q of j.list) {
+      W.x[q.key] = pad(q, q.world);
+      for (const iso in q.c) { const c = byIso.get(iso); if (c) (c.x || (c.x = {}))[q.key] = pad(q, q.c[iso]); }
+      LENS[q.key] = moreLens(q);
+    }
+    MORE = j; buildLens(); snaps.wb.clear();
+    /* a link or a saved choice may have asked for one of these before they had arrived */
+    const asked = bootAsk.filter(t => t && isLens(t) && LENS[t].more).pop();
+    if (asked && state.lens === bootLens && D.id === "wb") state.lens = asked;
+    syncLens(); refresh();
+  }).catch(() => {});
 
   /* ---------- estimates: ranges from named sources for economies with no usable official GDP ---------- */
   fetch("data/estimates.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.countries) { EST = j; snaps.wb.clear(); refresh(); } }).catch(() => {});
@@ -1039,11 +1082,12 @@ function start(countries, topo, FLAGS, saved) {
     const list = (top ? R.list : R.list.slice().reverse()).slice(0, 12);
     const title = LENS[key].top[top ? 0 : 1], val = LENS[key].fmt;
     const max = d3.max(list, o => Math.abs(R.f(o))) || 1;
-    const color = LENS[key].bar;
+    const color = LENS[key].bar, Q = LENS[key].more, wq = Q && at(D, W.x, Q.key, S.i);
     return [
       h("h2", null, `The world in ${S.year}`),
       h("p", {class: "off"}, "Tap a country for its profile, regions and trade partners, drag the years to watch the weights shift, or ", linkBtn("open one at random", lucky), "."),
       h("div", {class: "tiles"},
+        Q ? wideTile(`${Q.name}, world`, wq ? fmtM(Q, wq.v) : "no world figure", [wq && wq.old ? [h("em", null, `${wq.y} figure`), h("br")] : null, h("em", null, Q.what)], W.x[Q.key] ? spark(W.x[Q.key], D.years, S.i, `var(--${Q.ramp}4)`) : null) : null,
         tile("People", fmtPop(S.wPop, true), null, spark(D.wPop, D.years, S.i, "var(--people)")),
         tile("Output", fmtUSD(S.wGdp, true), h("em", null, D.units), spark(D.wGdp, D.years, S.i, "var(--output)")),
         tile("GDP per person", fmtPc(S.wPc), D.id === "mp" ? h("em", null, "2011 $") : null),
@@ -1101,8 +1145,9 @@ function start(countries, topo, FLAGS, saved) {
     const reg = key => { if (!e.region) return ""; const l = R[key].list.filter(p => p.c.region === e.region), r = l.findIndex(p => p.c === o.c || p.c === e) + 1; return r ? ` · ${ordinal(r)} of ${l.length} in its region` : ""; };
     const rk = key => R[key].r.has(e.iso) ? `${ordinal(R[key].r.get(e.iso))} of ${R[key].list.length}` + reg(key) : "";
     const old = x => x && x.old ? h("em", null, ` · ${x.y} ${D.id === "mp" ? "estimate" : "figure"}`) : null, est = (k, x) => x && estimate(c, k, x.y) ? h("em", null, " · " + estimate(c, k, x.y)) : null;
-    const s = D.ser(e);
+    const s = D.ser(e), Q = LENS[state.lens].more, x = Q && o[Q.key], w = Q && at(D, W.x, Q.key, S.i);
     return h("div", {class: "tiles"},
+      Q ? wideTile(Q.name, x ? fmtM(Q, x.v) : "no data", [x ? [w ? `World ${fmtM(Q, w.v)} · ` : "", rk(Q.key), old(x), h("br")] : null, h("em", null, Q.what)], s.x && s.x[Q.key] ? spark(s.x[Q.key], D.years, S.i, `var(--${Q.ramp}4)`) : null) : null,
       tile("Population", o.pop ? fmtPop(o.pop.v, true) : "no data", o.pop ? [fmtShare(o.popShare) + " of the world", h("br"), rk("pop"), old(o.pop), est("pop", o.pop)] : null, spark(s.pop, D.years, S.i, "var(--people)")),
       tile(D.id === "mp" ? "GDP (PPP)" : "GDP", o.gdp ? fmtUSD(o.gdp.v * 1e6, true) : o.est ? h("span", {class: "rng"}, span2(o.est.gdp, estUSD)) : "no data", o.gdp ? [fmtShare(o.gdpShare) + " of the world", h("br"), rk("gdp"), old(o.gdp), est("gdp", o.gdp)] : o.est ? [span2(o.est.share, fmtShare) + " of the world", h("br"), h("em", null, `Estimates for ${o.est.year}, not ranked`)] : null, spark(s.gdp, D.years, S.i, "var(--output)")),
       tile("GDP per person", o.pc ? fmtPc(o.pc) : o.est && o.est.pc ? h("span", {class: "rng"}, span2(o.est.pc, estPc)) : "no data", o.pc ? [fmtX(o.rel) + " the world average", h("br"), rk("pc"), old(o.gdp)] : o.est && o.est.rel ? [span2(o.est.rel, fmtX) + " the world average", h("br"), h("em", null, `Estimates for ${o.est.year}, not ranked`)] : null),
@@ -1246,17 +1291,18 @@ function start(countries, topo, FLAGS, saved) {
     const rows = S.ents.slice().sort((a, b) => { const x = get(a), y = get(b); if (x == null) return y == null ? 0 : 1; if (y == null) return -1; return sort.dir * (sort.key === "name" ? x.localeCompare(y) : x - y); });
     const th = (key, label) => h("th", {"aria-sort": sort.key === key ? (sort.dir < 0 ? "descending" : "ascending") : null, scope: "col"},
       h("button", {type: "button", onclick: () => { state.sort = {key, dir: sort.key === key ? -sort.dir : key === "name" ? 1 : -1}; renderTable(); }}, label + (sort.key === key ? (sort.dir < 0 ? " ↓" : " ↑") : "")));
-    const yr = x => x && x.old ? h("small", null, " " + x.y) : null, set = selSet();
+    const yr = x => x && x.old ? h("small", null, " " + x.y) : null, set = selSet(), Q = D.id === "wb" && LENS[state.lens].more;
     box.replaceChildren(h("table", null,
       h("caption", {style: "caption-side:bottom;text-align:left;padding:8px 10px;color:var(--ink3);font-size:12px"}, `${S.year} · ${D.units} · small figures are shares of the world total and multiples of the world average`),
-      h("thead", null, h("tr", null, h("th", {scope: "col"}, h("button", {type: "button", disabled: true}, "#")), th("name", "Country"), th("pop", "Population"), th("gdp", "GDP"), th("pc", "GDP per person"), D.id === "wb" ? th("ppp", "Buying power") : null, th("gr", "Growth"))),
+      h("thead", null, h("tr", null, h("th", {scope: "col"}, h("button", {type: "button", disabled: true}, "#")), th("name", "Country"), th("pop", "Population"), th("gdp", "GDP"), th("pc", "GDP per person"), D.id === "wb" ? th("ppp", "Buying power") : null, th("gr", "Growth"), Q ? th(Q.key, Q.short || Q.name) : null)),
       h("tbody", null, rows.map((o, j) => h("tr", {class: set && set.has(o.c.iso) ? "sel" : null, onclick: () => select(o.c.iso, {force: true})},
         h("td", {class: "num"}, j + 1), h("td", null, h("span", {class: "nm"}, flag(o.c, "sm"), o.c.name)),
         h("td", {class: "num"}, o.pop ? [fmtPop(o.pop.v), h("small", null, "  " + fmtShare(o.popShare)), yr(o.pop)] : "–"),
         h("td", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : o.est ? [span2(o.est.gdp, estUSD), h("small", null, "  estimate")] : "–"),
         h("td", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel))] : o.est && o.est.pc ? [span2(o.est.pc, estPc), h("small", null, "  estimate")] : "–"),
         D.id === "wb" ? h("td", {class: "num"}, o.ppp ? [fmtPc(o.ppp.v), h("small", null, "  " + fmtX(o.prel))] : "–") : null,
-        h("td", {class: "num"}, o.gr ? fmtGr(o.gr.v) : "–"))))));
+        h("td", {class: "num"}, o.gr ? fmtGr(o.gr.v) : "–"),
+        Q ? h("td", {class: "num"}, o[Q.key] ? [fmtM(Q, o[Q.key].v), yr(o[Q.key])] : "–") : null)))));
   }
 
   /* ---------- bubbles ---------- */
@@ -1319,6 +1365,7 @@ function start(countries, topo, FLAGS, saved) {
   function openSources() {
     $("#srcBuilt").textContent = `These figures were built on ${fmtDate(W.built)}.`; $("#srcFresh").replaceChildren(freshBtn());
     $("#srcEst").replaceChildren(...(EST ? Object.entries(EST.countries).map(([iso, E]) => h("li", null, h("b", null, byIso.get(iso).name), ` (${E.year}): ${span2(E.gdp.map(v => v * 1e6), estUSD)}. `, E.sources.map((q, n) => [n ? "; " : "", h("a", {href: q.url, target: "_blank", rel: "noopener"}, q.who)]), ".")) : []));
+    $("#srcMore").replaceChildren(...(MORE ? MORE.list.map(q => h("li", null, h("b", null, q.name), `: ${q.what} `, h("a", {href: q.url, target: "_blank", rel: "noopener"}, q.source), "." + (q.note ? " " + q.note : ""))) : []));
     $("#srcTz").textContent = TZ ? `Release ${TZ.tzdb}, ${Object.keys(TZ.zones).length} countries and territories.` : "";
     $("#srcWb").textContent = F.wb ? `Release of ${fmtDate(F.wb)}.` : "";
     $("#srcImf").textContent = F.imf ? `Read on ${fmtDate(F.imf)}.` : "";

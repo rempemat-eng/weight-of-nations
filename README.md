@@ -3,6 +3,7 @@
 An interactive atlas of where the world's people live and where its output is made, country by country, from 1820 to today. It is a plain static web app: one HTML page, one stylesheet, one script and three data files. There is nothing to build.
 
 - **Map**, **Globe**, **Bubbles** and **Table** views of population, GDP, GDP per person, buying power and growth, shown on a night-sky stage; the globe turns with one finger and zooms with a pinch
+- **More indicators**: a menu next to the main buttons colours the map by life expectancy, child mortality, births per woman, ageing, city living, population density, the Human Development Index, internet use, access to electricity, women in parliament, CO₂ per person, forest cover or renewable energy, each with its ranking, world figure and history since 1960 where the series goes back that far
 - **Buying power**: GDP per person at purchasing power parity, so incomes are compared at the prices people pay at home; each profile says how much cheaper or dearer the country is than the United States
 - **Time zones** button: the current time in every country, coloured by how far its clock is from yours, with the night side of the planet shaded and the point where the sun is overhead
 - **Regions**: 42 countries split into their states, provinces or statistical regions (667 in all), with population, GDP, GDP per person against the national average, growth, life expectancy, unemployment, education and household income
@@ -100,6 +101,7 @@ The scripts need Python 3.9 or later and `curl`, both of which a Mac already has
 | Buying power (GDP per person at purchasing power parity, from 1990) | [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), from the International Comparison Program; IMF for Taiwan and the latest years |
 | Time zones of each country | [IANA Time Zone Database](https://www.iana.org/time-zones) (public domain); the current time comes from the visitor's device |
 | GDP ranges for North Korea, Cuba, Eritrea and Syria | UN Statistics Division (National Accounts Main Aggregates), Bank of Korea, ECLAC (CEPALSTAT), UNCTAD, World Bank Syria Macro-Fiscal Assessment 2025, Hayes (2025); entered by hand in `sources/estimates.json` |
+| The indicators in the More menu | UN Population Division, UN IGME, UNDP, ITU, Inter-Parliamentary Union, FAO, EDGAR (European Commission), Tracking SDG 7, all but UNDP via the [World Bank's open data](https://data.worldbank.org/); each is named with a link in the app's Sources. Defined in `sources/indicators.json` |
 | Trade partners | [IMF, International Trade in Goods by partner country](https://data.imf.org/en/datasets/IMF.STA:IMTS) (formerly Direction of Trade Statistics) |
 | Regions within countries | [OECD Regional Database](https://www.oecd.org/en/data/datasets/oecd-regional-database.html), large regions (CC BY 4.0) |
 | Region outlines | [Natural Earth](https://www.naturalearthdata.com/) 1:10m states and provinces (public domain), grouped into OECD regions |

@@ -38,8 +38,9 @@ The tests need `pip install -r tests/requirements.txt` and `python3 -m playwrigh
 | --- | --- |
 | get newer figures | Nothing. GitHub runs `scripts/refresh.py` every day and republishes when a figure changed. To force it: Actions tab, **Update data and deploy**, **Run workflow** |
 | update the estimate for North Korea, Cuba, Eritrea or Syria, or add a country | Edit `sources/estimates.json` (its `fields` entry explains each field), set `reviewed` to today, run `python3 scripts/build_estimates.py` |
+| add an indicator to the **More** menu (a new map colour) | Add one entry to `sources/indicators.json` (its `fields` entry explains each field; any World Bank indicator code works) and run `python3 scripts/build_indicators.py`. The menu entry, map, legend, ranking, profile tile, tooltip row, table column, links and Sources entry all follow. Nothing in `app.js` changes |
 | add an indicator from the World Bank to the profiles | Add its code to `LATEST` in `scripts/build_data.py`, and one `[key, label, format]` line to the `INDS` list in `app.js` |
-| add an indicator as a map colour (a "lens") | Add its yearly series to `SERIES` in `scripts/build_data.py`; work out its value per country in `snap()` in `app.js`; add one entry to the `LENS` registry in `app.js`. The button, ranking list, table sorting, legend and links follow from the registry. Add a tooltip row in `tipFor()` and a table column in `renderTable()` if it should appear there |
+| add an indicator that needs its own logic (shares of the world, ratios) as one of the main buttons | Add its yearly series to `SERIES` in `scripts/build_data.py`; work out its value per country in `snap()` in `app.js`; add one entry to the `LENS` registry in `app.js`. The button, ranking list, table sorting, legend and links follow from the registry. Add a tooltip row in `tipFor()` and a table column in `renderTable()` if it should appear there |
 | add a fun fact | One `add("sentence", countries, "detail", "source")` line in `factList()` in `app.js` |
 | add regions for another country | Add the country to `sources/regions/index.json`, build its outline with `scripts/region_outlines/build.py` (see the README, "How the regions were made"), run `python3 scripts/build_regions.py` |
 | add a whole new data set | Write `scripts/build_<name>.py` with a `build()` and a `check()` like the others; add one line to `STEPS` in `scripts/refresh.py`; add the file to `OWN` in `sw.js`; load it in `app.js` |
@@ -60,6 +61,7 @@ All money is in US dollars. Yearly series are plain lists that start at the firs
 | `data/flags.json` | `build_data.py` | Two-letter code to the flag as an SVG string |
 | `data/regions/index.json` | `build_regions.py` | For each country with regions: how many, what they are called (`level`), first and last year |
 | `data/regions/<ISO>.json` | `build_regions.py` | `years`, `nat` (national series), `regions` (each with `id`, `name` and series `pop`, `gdp` in millions, `real`, `le`, `un`, `edu`, `inc`), `topo` (the outlines), and sometimes a `note` |
+| `data/indicators.json` | `build_indicators.py` | `list`: one entry per indicator in the More menu, with its description copied from `sources/indicators.json`, `from` (first year), `world` (the world series) and `c` (country to its series, starting at `from`, without trailing gaps) |
 | `data/trade.json` | `build_trade.py` | For each country: `y` (year), `xt` and `mt` (total goods exports and imports, millions), `x` and `m` (the ten largest partners as `[iso, millions]`) |
 | `data/timezones.json` | `build_timezones.py` | `tzdb` (release of the IANA database) and `zones`: country to its zone names, the capital's first |
 | `data/estimates.json` | `build_estimates.py` | A compact copy of `sources/estimates.json`: for each country `year`, `gdp` (`[low, high]` in millions), `why`, `also`, `sources` |
@@ -72,7 +74,7 @@ Three ideas hold it together:
 
 - **`state`** is the single record of what is on screen (year, lens, selected country, view, tab). Functions named `set...` change it and then call `refresh()`, which repaints everything from `state`.
 - **`snap()`** turns the raw series into one object per country for the current year. Everything on screen reads from it, so a new derived figure is added there once.
-- **`LENS`** describes each indicator in one entry. Nothing else in the file lists the indicators.
+- **`LENS`** describes each indicator in one entry. Nothing else in the file lists the indicators. The five main ones are written out; the ones in the More menu are made from `data/indicators.json` when it arrives.
 
 The page address mirrors `state` (`#deu-2025-gdp-wb-map`), so any view can be linked and tested directly.
 
