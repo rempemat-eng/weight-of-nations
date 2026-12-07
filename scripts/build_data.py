@@ -36,7 +36,7 @@ SRC = ROOT / "sources"                                            # the / operat
 CACHE = SRC / "cache"                                             # last good copies of the sources that are allowed to fail
 OUT = ROOT / "data"                                               # the folder the web page reads
 TODAY = datetime.date.today()                                     # date.today() is the build machine's current date
-AGENT = "weight-of-nations/1.0 (static atlas; weekly open-data refresh)"  # Wikimedia asks automated clients to name themselves like this
+AGENT = "weight-of-nations/1.0 (static atlas; daily open-data refresh)"   # Wikimedia asks automated clients to name themselves like this
 FIRST_YEAR = 1960                                                 # the World Bank series begin in 1960
 FETCHED = {}                                                      # filled by with_cache(): source name -> date its copy was downloaded
 

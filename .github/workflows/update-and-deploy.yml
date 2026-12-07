@@ -31,36 +31,14 @@ jobs:
         if: github.event_name != 'push'
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
-      - name: Refresh the data
+      # scripts/refresh.py knows every data set; a new one is added there, not here
+      - name: Download, rebuild and check every data set
         if: github.event_name != 'push'
-        run: python3 scripts/build_data.py
+        run: python3 scripts/refresh.py
 
-      - name: Check the data
-        run: python3 scripts/build_data.py --check
-
-      - name: Refresh the regional figures
-        if: github.event_name != 'push'
-        run: python3 scripts/build_regions.py
-
-      - name: Check the regional figures
-        run: python3 scripts/build_regions.py --check
-
-      - name: Refresh the trade partners
-        if: github.event_name != 'push'
-        run: python3 scripts/build_trade.py
-
-      - name: Check the trade partners
-        run: python3 scripts/build_trade.py --check
-
-      - name: Refresh the time zones
-        if: github.event_name != 'push'
-        run: python3 scripts/build_timezones.py
-
-      - name: Check the time zones
-        run: python3 scripts/build_timezones.py --check
-
-      - name: Check the hand-entered estimates
-        run: python3 scripts/check_estimates.py
+      - name: Check every data set
+        if: github.event_name == 'push'
+        run: python3 scripts/refresh.py --check
 
       - name: Keep the published files when only the date stamps changed
         if: github.event_name != 'push'

@@ -42,7 +42,7 @@ An interactive atlas of where the world's people live and where its output is ma
 
 `.github/workflows/update-and-deploy.yml` runs every day at 04:43 UTC, and whenever you press **Run workflow** in the Actions tab. It:
 
-1. runs `scripts/build_data.py`, which downloads the latest figures and rebuilds `data/countries.json`, `scripts/build_regions.py`, which does the same for `data/regions/`, `scripts/build_trade.py` for `data/trade.json` and `scripts/build_timezones.py` for `data/timezones.json`;
+1. runs `scripts/refresh.py`, which downloads every source and rebuilds each file in `data/`;
 2. checks the result (number of countries, plausible world totals, no sudden loss of data);
 3. runs `scripts/keep_stamps.py`, which puts the published files back when nothing but their date stamps changed, so a commit means new figures (or, once a month, a record that the sources were checked);
 4. commits the refreshed data and republishes the site.
@@ -53,7 +53,7 @@ If the World Bank cannot be reached, or the checks fail, nothing is published an
 
 When the World Bank publishes a new year, the slider extends by itself.
 
-One file is not refreshed automatically: `data/estimates.json` holds the hand-entered GDP ranges for economies without official figures, because its sources are reports and papers. Update it once a year (the Bank of Korea publishes in July or August, the UN in December) and run `python3 scripts/check_estimates.py`. Each entry gives the year, the lowest and highest estimate in millions of dollars, why the figure is uncertain, and the sources. The app shows the range rounded to two figures, never a single number, and keeps these countries out of rankings.
+One file is not refreshed automatically: `sources/estimates.json` holds the hand-entered GDP ranges for economies without official figures, because its sources are reports and papers. Update it once a year (the Bank of Korea publishes in July or August, the UN in December) and run `python3 scripts/build_estimates.py`. The app shows each range rounded to two figures, never a single number, and keeps these countries out of rankings.
 
 ## Run it on your own computer
 
@@ -64,11 +64,11 @@ python3 -m http.server 8000
 then open `http://localhost:8000`. To refresh the data yourself:
 
 ```
-python3 scripts/build_data.py           # download and rebuild
-python3 scripts/build_data.py --check   # only check the existing files
+python3 scripts/refresh.py            # download every source, rebuild data/, check it
+python3 scripts/refresh.py --check    # only check the existing files
 ```
 
-The script needs Python 3.9 or later and `curl`, both of which a Mac already has. Reading the UN leaders list also needs `pdftotext` (`brew install poppler`); without it the saved copy is used. Every line of the script carries a comment explaining what it does.
+The scripts need Python 3.9 or later and `curl`, both of which a Mac already has. Reading the UN leaders list also needs `pdftotext` (`brew install poppler`); without it the saved copy is used. Every line of the scripts carries a comment explaining what it does.
 
 ## What is in the folder
 
@@ -76,13 +76,14 @@ The script needs Python 3.9 or later and `curl`, both of which a Mac already has
 | --- | --- |
 | `index.html`, `styles.css`, `app.js` | the app |
 | `sw.js`, `manifest.webmanifest`, `icons/` | offline support and the home-screen icon |
-| `data/` | the three files the app loads: figures, country shapes, flags |
-| `scripts/build_data.py` | downloads the sources and rebuilds `data/` |
-| `scripts/build_regions.py` | downloads the OECD regional figures and rebuilds `data/regions/`, one file per country |
-| `scripts/build_trade.py` | downloads the IMF's partner-country trade table and rebuilds `data/trade.json` |
+| `data/` | everything the app loads, written by the scripts and never edited by hand |
+| `sources/` | inputs kept by hand (Maddison files, shapes, region definitions, estimates), and `cache/` with the last good copy of each download |
+| `scripts/refresh.py` | refreshes or checks every data set; the list of data sets lives here |
+| `scripts/build_*.py` | one script per data set: figures, regions, trade partners, time zones, estimates |
 | `scripts/region_outlines/` | one-off: links OECD regions to Natural Earth outlines and writes `sources/regions/` (needs geopandas and Node) |
-| `sources/` | inputs that do not change week to week, and `cache/` with the last good copy of each download |
+| `tests/` | browser tests; `python3 tests/run.py` |
 | `.github/workflows/` | the daily refresh and the deployment |
+| `MAINTAINING.md` | what to change for each kind of update, the shape of every data file, and how `app.js` is organised |
 
 ## Sources
 
@@ -98,7 +99,7 @@ The script needs Python 3.9 or later and `curl`, both of which a Mac already has
 | Driving side, titles of linked articles | [Wikidata](https://www.wikidata.org/) (CC0) |
 | Buying power (GDP per person at purchasing power parity, from 1990) | [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), from the International Comparison Program; IMF for Taiwan and the latest years |
 | Time zones of each country | [IANA Time Zone Database](https://www.iana.org/time-zones) (public domain); the current time comes from the visitor's device |
-| GDP ranges for North Korea, Cuba, Eritrea and Syria | UN Statistics Division (National Accounts Main Aggregates), Bank of Korea, ECLAC (CEPALSTAT), UNCTAD, World Bank Syria Macro-Fiscal Assessment 2025, Hayes (2025); entered by hand in `data/estimates.json` |
+| GDP ranges for North Korea, Cuba, Eritrea and Syria | UN Statistics Division (National Accounts Main Aggregates), Bank of Korea, ECLAC (CEPALSTAT), UNCTAD, World Bank Syria Macro-Fiscal Assessment 2025, Hayes (2025); entered by hand in `sources/estimates.json` |
 | Trade partners | [IMF, International Trade in Goods by partner country](https://data.imf.org/en/datasets/IMF.STA:IMTS) (formerly Direction of Trade Statistics) |
 | Regions within countries | [OECD Regional Database](https://www.oecd.org/en/data/datasets/oecd-regional-database.html), large regions (CC BY 4.0) |
 | Region outlines | [Natural Earth](https://www.naturalearthdata.com/) 1:10m states and provinces (public domain), grouped into OECD regions |
