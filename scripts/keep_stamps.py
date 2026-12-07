@@ -56,6 +56,7 @@ def main():                                                                  # d
     listing = git("status", "--porcelain", "--", "data") or ""               # one line per changed file under data/
     changed = [line[3:].strip() for line in listing.splitlines()]            # drop git's two status letters and the space after them
     if not changed:                                                          # nothing was rewritten at all
+        git("checkout", "--", "sources/cache")                               # drop cache copies that differ only in their download date
         print("keep_stamps: no data file changed")                           # built-in print: say so in the workflow log
         return                                                               # and stop
     real = [p for p in changed if real_change(p)]                            # the files whose figures actually differ
