@@ -1,14 +1,14 @@
-# Publishes the atlas to GitHub Pages, and refreshes its data every week.
+# Publishes the atlas to GitHub Pages, and refreshes its data every day.
 #   push to main          -> check the data, publish
-#   every Monday 05:17 UTC -> download fresh data, check it, commit it, publish
-#   "Run workflow" button -> the same as the weekly run
+#   every day 04:43 UTC    -> download fresh data, check it, commit it if any figure changed, publish
+#   "Run workflow" button -> the same as the daily run
 name: Update data and deploy
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 5 * * 1"
+    - cron: "43 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -51,6 +51,17 @@ jobs:
 
       - name: Check the trade partners
         run: python3 scripts/build_trade.py --check
+
+      - name: Refresh the time zones
+        if: github.event_name != 'push'
+        run: python3 scripts/build_timezones.py
+
+      - name: Check the time zones
+        run: python3 scripts/build_timezones.py --check
+
+      - name: Keep the published files when only the date stamps changed
+        if: github.event_name != 'push'
+        run: python3 scripts/keep_stamps.py
 
       - name: Commit the refreshed data
         if: github.event_name != 'push'

@@ -1,5 +1,6 @@
 /* The Weight of Nations
-   Plan: an atlas plate. Ink-and-paper chrome stays quiet so the only colour on the page is data.
+   Plan: an atlas plate with one loud thing on it. The map and globe sit on a night-sky stage, the planet seen from outside;
+   everything around the stage stays ink on paper so the only colour on the page is data.
    Serif for places, sans for figures. Map left, profile right; stacked on narrow screens. */
 :root{
   --paper:#f2f3f0;--panel:#fbfbf9;--sea:#dfe6ea;--ink:#16202a;--ink2:#4c5a67;--ink3:#7f8b96;--line:#d5dbde;--nodata:#d2d6d8;--edge:rgba(22,32,42,.3);--halo:rgba(251,251,249,.78);
@@ -75,13 +76,21 @@ span.linkish{cursor:pointer}
 .col-map>.mapbox{grid-row:2}
 .col-map>.legend{grid-row:3}
 .brand{display:flex;align-items:flex-end;gap:18px}
-.factbtn{border-color:var(--ink3);font-weight:500;margin-bottom:1px}
+.brandbtns{display:flex;gap:8px;flex:none}
+.factbtn{border-color:var(--ink3);border-radius:99px;font-weight:500;margin-bottom:1px;padding:6px 14px}
+.factbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.factbtn[aria-pressed="true"] span{color:inherit}
+.factbtn[aria-pressed="true"]:hover{background:var(--ink)}
+i.lg,i.sm{font-style:normal}
+.sm{display:none}
 .factbtn span{color:var(--output)}
+.factbtn svg{vertical-align:-1px}
+.panel h3 .seg{font:400 12.5px/1.45 var(--sans)}
 .factbtn:hover{background:var(--panel)}
 .insight{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 12px;margin-bottom:10px}
 .insight[hidden]{display:none}
 .insight .ftop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.insight .ftag{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--output)}
+.insight .ftag{font:italic 500 15px/1.2 var(--display);color:var(--output)}
 .insight .fsrc{font-size:12px;color:var(--ink3);margin-right:auto}
 .insight .ftag:only-of-type{margin-right:auto}
 .insight .ftop .ftag+.btn{margin-left:auto}
@@ -243,7 +252,7 @@ span.linkish{cursor:pointer}
 .era-s{display:none}
 .panel h2{font:500 30px/1.1 var(--display);margin:0;text-wrap:balance}
 .panel .off{color:var(--ink2);margin:3px 0 0;font-size:13px}
-.panel h3{font:600 11px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:22px 0 9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h3{font:italic 500 16px/1.2 var(--display);color:var(--ink2);margin:22px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .head{display:flex;gap:12px;align-items:flex-start}
 .head .flag{width:42px;height:28px;margin-top:4px}
 .head .x{margin-left:auto;flex:none}
@@ -341,7 +350,13 @@ dialog::backdrop{background:rgba(10,15,20,.45)}
   .year output{margin-left:auto}
   .tabs{gap:14px}
   .tabs button{font-size:14px}
-  .brand{width:100%;justify-content:space-between;align-items:center}
+  .brand{width:100%;justify-content:space-between;align-items:center;gap:8px}
+  .lg{display:none}
+  .sm{display:inline}
+  .mast h1{font-size:21px}
+  .brandbtns{gap:6px}
+  .factbtn{padding:5px 10px;font-size:13px}
+  .lens button{padding:5px 4px}
   .tiles.three .v{font-size:17px}
   .tools{gap:8px}
   .tools .seg button{padding:5px 7px}
@@ -354,3 +369,31 @@ dialog::backdrop{background:rgba(10,15,20,.45)}
 .ping{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.85}
 .maphint .mouse{display:none}
 @media (hover:hover) and (pointer:fine){.maphint .mouse{display:inline}.maphint .touch{display:none}}
+
+/* ---- the stage: the planet seen from outside ---- */
+.stars{display:none;position:absolute;inset:0;border-radius:16px;background-color:#05070d;background-repeat:repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.stars::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(75% 60% at 50% 46%,rgba(46,84,150,.34),rgba(46,84,150,0) 72%)}
+.mapbox.space{--sea:#d5e2ec}
+.mapbox.space .stars{display:block}
+.mapbox.space #map{border-radius:16px}
+.mapbox.space #map .sphere{stroke:rgba(160,200,255,.6);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.mapbox.space #gHalo .h0{stop-color:#78b4ff;stop-opacity:.6}
+.mapbox.space #gHalo .h1{stop-color:#78b4ff;stop-opacity:0}
+.mapbox.space .zoomer{right:12px;top:12px}
+.mapbox.space .zoomer button{background:rgba(18,26,40,.55);border-color:rgba(255,255,255,.2);color:#fff;border-radius:9px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mapbox.space .zoomer button:hover{border-color:rgba(255,255,255,.55)}
+.mapbox.space .maphint{background:rgba(255,255,255,.94);color:#10151c}
+.mapbox.space .selchip{left:12px;bottom:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mapbox.space{--sea:#13263a}}
+:root[data-theme="dark"] .mapbox.space{--sea:#13263a}
+/* ---- time zones ---- */
+:root{--same:oklch(.95 .004 90)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--same:oklch(.27 .004 250)}}
+:root[data-theme="dark"]{--same:oklch(.27 .004 250)}
+.nightside{pointer-events:none}
+.night{fill:#040816;fill-opacity:.17}
+.sun{fill:#ffd23f;stroke:#fff8d6;stroke-width:1.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px #ffc81f)}
+.nod i.nightkey{background:#040816;opacity:.42;box-shadow:none}
+.callout.buy{border-left-color:var(--output)}
+.callout.buy b{color:var(--ink);font-weight:600}
+.dlg-built .linkish{color:var(--ink)}

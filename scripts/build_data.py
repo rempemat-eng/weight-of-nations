@@ -45,6 +45,7 @@ SERIES = {                                                        # short key ->
     "gdp": "NY.GDP.MKTP.CD",                                      # GDP in current US dollars
     "gr": "NY.GDP.MKTP.KD.ZG",                                    # real GDP growth, per cent a year
     "le": "SP.DYN.LE00.IN",                                       # life expectancy at birth, years
+    "ppp": "NY.GDP.PCAP.PP.CD",                                   # GDP per person at purchasing power, current international dollars (from 1990)
 }                                                                 # the closing bracket ends the literal
 LATEST = {                                                        # short key -> World Bank indicator code, only the most recent value is kept
     "ppp": "NY.GDP.PCAP.PP.CD",                                   # GDP per person at purchasing power, current international dollars
@@ -169,7 +170,7 @@ def imf_table(code):                                              # defined here
 
 
 def load_imf():                                                   # defined here: the four IMF tables the atlas uses
-    return {code: imf_table(code) for code in ("NGDPD", "LP", "NGDP_RPCH", "GGXWDG_NGDP")}  # a dict comprehension: GDP, population, growth, public debt
+    return {code: imf_table(code) for code in ("NGDPD", "LP", "NGDP_RPCH", "GGXWDG_NGDP", "PPPPC")}  # a dict comprehension: GDP, population, growth, public debt, GDP per person at purchasing power
 
 
 def sparql(query):                                                # defined here: run one Wikidata query and return its rows as plain dicts
@@ -414,7 +415,7 @@ def build():                                                      # defined here
     print("World Bank …")                                         # progress messages help when reading the Actions log
     meta = list(wb_rows("country", ""))                           # list() collects the generator's rows; the API's list of countries and groups
     economies = {m["id"]: m for m in meta if m["region"]["value"] != "Aggregates"}  # drop regions and income groups, keep the 217 economies
-    series = {key: wb_series(code) for key, code in SERIES.items()}  # four big tables
+    series = {key: wb_series(code) for key, code in SERIES.items()}  # five big tables
     latest = {key: wb_latest(code) for key, code in LATEST.items()}  # twenty small ones
     latest["le"] = {iso: (s[max(s)], max(s)) for iso, s in series["le"].items() if s}  # the latest life expectancy comes from the yearly table
     print("IMF, UNDP, Wikidata …")                                # the three sources that may fall back to a saved copy
@@ -429,7 +430,7 @@ def build():                                                      # defined here
     years = list(range(FIRST_YEAR, last_year + 1))                # every year the page's slider can show
 
     def imf_years(table, iso, scale=1.0, upto=last_year):         # defined inside build: one country's IMF figures as {year: value}
-        rows = imf[table].get(IMF_CODE.get(iso, iso), {})         # look the country up under the IMF's code
+        rows = imf.get(table, {}).get(IMF_CODE.get(iso, iso), {})  # look the country up under the IMF's code; an older saved copy may lack a table
         return {int(y): v * scale for y, v in rows.items() if v is not None and FIRST_YEAR <= int(y) <= upto}  # keep the requested years, converted to numbers
 
     def column(values, shape):                                    # defined inside build: {year: value} -> a list with one entry per year
@@ -467,12 +468,14 @@ def build():                                                      # defined here
     def record(iso):                                              # defined inside build: assemble everything known about one place
         fact, economy = facts.get(iso, {}), economies.get(iso)    # either may be missing
         pop, gdp, growth = dict(series["pop"].get(iso, {})), dict(series["gdp"].get(iso, {})), dict(series["gr"].get(iso, {}))  # dict() copies, so the originals stay untouched
+        buying = dict(series["ppp"].get(iso, {}))                 # GDP per person at purchasing power, by year
         estimates = {}                                            # which series switch to IMF estimates, and from which year
         if iso == "TWN":                                          # the World Bank publishes nothing separate for Taiwan
             pop, gdp, growth = imf_years("LP", iso, 1e6), imf_years("NGDPD", iso, 1e9), imf_years("NGDP_RPCH", iso)  # IMF units: millions of people, billions of dollars
+            buying = imf_years("PPPPC", iso)                      # the IMF's purchasing-power figure, already per person
             estimates = {"pop": min(pop), "gdp": min(gdp), "gr": min(growth)}  # min() of a dict is its smallest key, here the first year
         elif economy:                                             # a World Bank economy: fill only the years after its last published figure
-            for key, own, table, scale in (("gdp", gdp, "NGDPD", 1e9), ("gr", growth, "NGDP_RPCH", 1.0)):  # loop over two (name, series, IMF table, unit) tuples
+            for key, own, table, scale in (("gdp", gdp, "NGDPD", 1e9), ("gr", growth, "NGDP_RPCH", 1.0), ("ppp", buying, "PPPPC", 1.0)):  # loop over three (name, series, IMF table, unit) tuples
                 extra = {y: v for y, v in imf_years(table, iso, scale).items() if own and y > max(own)}  # IMF years newer than the World Bank's newest
                 if extra:                                         # there is something to add
                     own.update(extra)                             # dict.update() merges the extra years in
@@ -535,6 +538,8 @@ def build():                                                      # defined here
             rec["gdp"] = column(gdp, lambda v: sig(v / 1e6))      # millions of US dollars
             rec["gr"] = column(growth, lambda v: round(v, 1))     # one decimal place
             rec["le"] = column(series["le"].get(iso, {}), lambda v: round(v, 1))  # life expectancy, one decimal place
+            if buying:                                            # purchasing-power figures exist for most economies from 1990
+                rec["ppp"] = column(buying, lambda v: int(round(v)))  # whole international dollars per person
             outlook = imf_years("NGDP_RPCH", iso, upto=last_year + 5)  # IMF growth figures including its projections
             ahead = [outlook.get(y) for y in range(last_year + 1, last_year + 6)]  # the five years after the last closed year
             if ahead[0] is not None:                              # only when the IMF projects this economy
@@ -556,6 +561,7 @@ def build():                                                      # defined here
         "gdp": column(world_gdp, lambda v: sig(v / 1e6, 5)),      # world GDP by year, millions of dollars
         "gr": column(series["gr"]["WLD"], lambda v: round(v, 1)),  # world growth by year
         "le": column(series["le"]["WLD"], lambda v: round(v, 1)),  # world life expectancy by year
+        "ppp": column(series["ppp"]["WLD"], lambda v: int(round(v))),  # world GDP per person at purchasing power by year
         "ind": {k: [sig(t["WLD"][0]), t["WLD"][1]] for k, t in latest.items() if "WLD" in t},  # world values of the indicators
         "fc": {"from": last_year + 1, "g": [None if outlook.get(y) is None else round(outlook[y], 1) for y in range(last_year + 1, last_year + 6)]},  # world growth projections
         "hist": hist_world,                                       # Maddison's years, world totals and regional totals
@@ -611,6 +617,8 @@ def check(everything, previous=None):                             # defined here
             problems.append(f"{rec['iso']} has a zero or negative population or GDP")  # list.append() adds this message to the list of problems
         if any(v is not None and not -70 <= v <= 160 for v in rec["gr"]):  # the wildest real cases (wars, oil booms) stay inside this band
             problems.append(f"{rec['iso']} has an implausible growth rate")  # list.append() adds this message to the list of problems
+        if any(v is not None and not 150 <= v <= 400000 for v in rec.get("ppp", [])):  # dict.get with a default: places without the series pass
+            problems.append(f"{rec['iso']}: purchasing-power figure out of range")  # a unit slip would land far outside this band
         if any(v is not None and not 10 <= v <= 95 for v in rec["le"]):  # life expectancy in years
             problems.append(f"{rec['iso']} has an implausible life expectancy")  # list.append() adds this message to the list of problems
         if not rec.get("name"):                                   # an empty or missing name

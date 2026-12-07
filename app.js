@@ -38,6 +38,7 @@ function sig(v, n = 3, trim) {
 const fmtPop = (v, long) => v >= 1e9 ? sig(v / 1e9) + (long ? " billion" : "B") : v >= 1e6 ? sig(v / 1e6) + (long ? " million" : "M") : v >= 1e4 ? (long ? nf(v) : sig(v / 1e3) + "k") : nf(v);
 const fmtUSD = (v, long) => "$" + (v >= 1e12 ? sig(v / 1e12) + (long ? " trillion" : "T") : v >= 1e9 ? sig(v / 1e9) + (long ? " billion" : "B") : v >= 1e6 ? sig(v / 1e6) + (long ? " million" : "M") : nf(v));
 const fmtPc = v => "$" + nf(Number(v.toPrecision(3)));
+const fmtTick = v => v >= 10000 ? "$" + Number((v / 1000).toPrecision(3)) + "k" : fmtPc(v);
 const fmtShare = p => p < 0.001 ? "<0.001%" : (p >= 1 ? sig(p, 3) : sig(p, 2)) + "%";
 const fmtX = r => (r >= 10 ? sig(r, 2) : r >= 2 ? r.toFixed(1) : r >= 0.1 ? r.toFixed(2) : sig(r, 2)) + "×";
 const fmtGr = v => (v > 0.04 ? "+" : v < -0.04 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
@@ -46,7 +47,7 @@ const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const fmtDate = iso => { const d = new Date(iso + "T00:00:00Z"); return isNaN(d) ? iso : d.toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}); };
 
 const SHARE = [0.01, 0.05, 0.25, 1, 3, 10], PCB = [1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8], GRB = [-6, -3, 0, 3, 6];
-const state = {ds: "wb", i: -1, lens: "pop", sel: null, base: "world", dir: "top", view: "map", sort: null, tab: "overview", note: false, reg: null, rsort: "pc", tflow: "x"};
+const state = {ds: "wb", i: -1, lens: "pop", sel: null, base: "world", dir: "top", view: "map", sort: null, tab: "overview", note: false, reg: null, rsort: "pc", tflow: "x", tz: false};
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stacked = matchMedia("(max-width: 980px)");
 const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
@@ -71,14 +72,14 @@ function start(countries, topo, FLAGS, saved) {
   const growth = (gdp, years, hy) => gdp.map((v, j) => j === 0 || v == null || gdp[j - 1] == null || (hy && (hy[j] || hy[j - 1])) ? null : (Math.pow(v / gdp[j - 1], 1 / (years[j] - years[j - 1])) - 1) * 100);
   for (const c of ALL) if (c.h) c.h.gr = growth(c.h.gdp, HY, c.h.hy);
   const DS = {
-    wb: {id: "wb", years: d3.range(W.years[0], W.years[1] + 1), wPop: W.pop, wGdp: W.gdp, wGr: W.gr, tol: 5, ser: c => c.pop ? c : null, units: "current US$"},
+    wb: {id: "wb", years: d3.range(W.years[0], W.years[1] + 1), wPop: W.pop, wGdp: W.gdp, wGr: W.gr, wPpp: W.ppp || null, tol: 5, ser: c => c.pop ? c : null, units: "current US$"},
     mp: {id: "mp", years: HY, wPop: W.hist.pop, wGdp: W.hist.gdp, wGr: growth(W.hist.gdp, HY), tol: 0, ser: c => c.h || null, units: "2011 $ at purchasing power"}
   };
   if (saved.ds && DS[saved.ds]) state.ds = saved.ds;
   let D = DS[state.ds];
   const nearest = (years, y) => { let b = 0; years.forEach((v, j) => { if (Math.abs(v - y) < Math.abs(years[b] - y)) b = j; }); return b; };
   state.i = Number.isFinite(saved.year) ? nearest(D.years, saved.year) : D.years.length - 1;
-  if (["pop", "gdp", "pc", "gr"].includes(saved.lens)) state.lens = saved.lens;
+  if (["pop", "gdp", "pc", "ppp", "gr"].includes(saved.lens)) state.lens = saved.lens;
   if (saved.sel && byIso.has(saved.sel) && !(byIso.get(saved.sel).union && state.ds === "wb")) state.sel = saved.sel;
   if (["map", "globe", "bubbles", "table"].includes(saved.view)) state.view = saved.view;
   window.claude?.hot?.snapshot?.(() => ({ds: state.ds, year: D.years[state.i], lens: state.lens, sel: state.sel, view: state.view}));
@@ -99,7 +100,8 @@ function start(countries, topo, FLAGS, saved) {
     for (const c of ALL) {
       const s = d.ser(c); if (!s) continue;
       if (s.via && s.via[i]) { through.push([c, s.via[i]]); continue; }
-      const o = {c, pop: at(d, s, "pop", i), gdp: at(d, s, "gdp", i), gr: at(d, s, "gr", i), popShare: null, gdpShare: null, pc: null, rel: null, via: null};
+      const o = {c, pop: at(d, s, "pop", i), gdp: at(d, s, "gdp", i), gr: at(d, s, "gr", i), ppp: d.wPpp ? at(d, s, "ppp", i) : null, prel: null, popShare: null, gdpShare: null, pc: null, rel: null, via: null};
+      if (o.ppp && d.wPpp[o.ppp.j]) o.prel = o.ppp.v / d.wPpp[o.ppp.j];
       if (c.union && !o.pop && !o.gdp) continue;
       if (o.pop) o.popShare = o.pop.v / d.wPop[o.pop.j] * 100;
       if (o.gdp) { o.gdpShare = o.gdp.v / d.wGdp[o.gdp.j] * 100; const p = s.pop[o.gdp.j]; if (p) { o.pc = o.gdp.v * 1e6 / p; o.rel = o.pc / wPc(o.gdp.j); } }
@@ -107,11 +109,11 @@ function start(countries, topo, FLAGS, saved) {
     }
     for (const [c, u] of through) { const uo = m.get(u); if (uo) m.set(c.iso, Object.assign({}, uo, {c, via: uo.c})); }
     const rank = {};
-    for (const [k, f] of [["pop", o => o.pop ? o.pop.v : null], ["gdp", o => o.gdp ? o.gdp.v : null], ["pc", o => o.pc], ["gr", o => o.gr ? o.gr.v : null]]) {
+    for (const [k, f] of [["pop", o => o.pop ? o.pop.v : null], ["gdp", o => o.gdp ? o.gdp.v : null], ["pc", o => o.pc], ["ppp", o => o.ppp ? o.ppp.v : null], ["gr", o => o.gr ? o.gr.v : null]]) {
       const list = ents.filter(o => f(o) != null).sort((a, b) => f(b) - f(a));
       rank[k] = {list, f, r: new Map(list.map((o, j) => [o.c.iso, j + 1]))};
     }
-    const S = {d, i, year: d.years[i], prev: i > 0 ? d.years[i - 1] : null, m, ents, rank, wPop: d.wPop[i], wGdp: d.wGdp[i] * 1e6, wPc: wPc(i), wGr: d.wGr[i],
+    const S = {d, i, year: d.years[i], prev: i > 0 ? d.years[i - 1] : null, m, ents, rank, wPop: d.wPop[i], wGdp: d.wGdp[i] * 1e6, wPc: wPc(i), wPpp: d.wPpp ? d.wPpp[i] : null, wGr: d.wGr[i],
       cover: d3.sum(ents, o => o.pop ? o.pop.v : 0) / d.wPop[i], now: d.id === "wb" && i === d.years.length - 1};
     cache.set(i, S); return S;
   }
@@ -120,6 +122,7 @@ function start(countries, topo, FLAGS, saved) {
     pop: {name: "Population", pre: "p", breaks: SHARE, val: o => o.popShare},
     gdp: {name: "GDP", pre: "g", breaks: SHARE, val: o => o.gdpShare},
     pc: {name: "GDP per person", pre: "d", breaks: PCB, val: (o, S) => o.pc == null ? null : state.base === "sel" && selPc(S) ? o.pc / selPc(S) : o.rel},
+    ppp: {name: "Buying power", pre: "d", breaks: PCB, val: o => o.prel},
     gr: {name: "Growth", pre: "r", breaks: GRB, val: o => o.gr ? o.gr.v : null}
   };
   const klass = (o, S) => { const L = LENS[state.lens], v = o ? L.val(o, S) : null; return v == null ? -1 : d3.bisectRight(L.breaks, v); };
@@ -138,6 +141,18 @@ function start(countries, topo, FLAGS, saved) {
 
   /* ---------- map ---------- */
   const mapbox = $("#mapbox"), svg = d3.select("#map"), tip = $("#tip");
+  /* the stage: two tiles of stars from a fixed seed, so the sky is the same on every visit; they drift a little as the globe turns */
+  const starsEl = $("#stars");
+  (() => {
+    let seed = 18201960; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const tile = (size, n, lo, hi) => {
+      const cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = cv.height = size * 2; x.scale(2, 2);
+      for (let k = 0; k < n; k++) { const tint = rnd(); x.globalAlpha = .3 + rnd() * .7; x.fillStyle = tint < .16 ? "#bcd2ff" : tint < .26 ? "#ffe6c4" : "#fff"; x.beginPath(); x.arc(2 + rnd() * (size - 4), 2 + rnd() * (size - 4), lo + rnd() ** 3 * (hi - lo), 0, 7); x.fill(); }
+      return `url(${cv.toDataURL()})`;
+    };
+    try { starsEl.style.backgroundImage = tile(430, 64, .35, 1.3) + "," + tile(610, 110, .25, .75); starsEl.style.backgroundSize = "430px 430px,610px 610px"; } catch (e) {}
+  })();
+  const starShift = (x, y) => { starsEl.style.backgroundPosition = `${x.toFixed(1)}px ${y.toFixed(1)}px,${(x * .5).toFixed(1)}px ${(y * .5).toFixed(1)}px`; };
   const feats = topojson.feature(topo, topo.objects.countries).features;
   const flat = d3.geoEqualEarth().rotate([-10, 0]), orb = d3.geoOrthographic();
   let projection = flat; const path = d3.geoPath(projection);
@@ -221,7 +236,8 @@ function start(countries, topo, FLAGS, saved) {
       else if (sh.had) { sh.el.setAttribute("d", ""); sh.had = false; }
     }
     if (done > 3000) ptMs = ptMs * 0.6 + (performance.now() - t0) / done * 0.4;
-    drawRegions(fast && lv < 2); drawFlows(); if (pings.length) drawPings();
+    drawRegions(fast && lv < 2); drawFlows(); if (pings.length) drawPings(); if (state.tz) drawNight();
+    starShift(-rot[0] * 1.2, rot[1] * 1.2);
     for (const d of dots) { const on = d.ang * R < 5.5 && near(d.ll, 1.2); d.el.style.display = on ? "" : "none"; if (on) { const q = orb(d.ll); d.el.setAttribute("cx", q[0]); d.el.setAttribute("cy", q[1]); } }
     for (const l of labels) { const s = geo.get(l.iso), on = !!s && s.ok && s.w * R > l.n * 7.3 + 10 && s.h * R > 16 && near(s.ll, 1.1); l.el.style.display = on ? "" : "none"; if (on) { const q = orb(s.ll); l.el.setAttribute("x", q[0]); l.el.setAttribute("y", q[1]); } }
     for (const s of seaLabels) { const on = gk < 4 && near([s.lon, s.lat], 1); s.el.style("display", on ? null : "none"); if (on) { const q = orb([s.lon, s.lat]); s.el.attr("x", q[0]).attr("y", q[1]); } }
@@ -280,7 +296,7 @@ function start(countries, topo, FLAGS, saved) {
       if (show) { l.el.style.fontSize = 10 / zk + "px"; l.el.style.strokeWidth = 2.6 / zk + "px"; }
     }
     svg.style("touch-action", stacked.matches && zk <= 1.01 ? "pan-y" : "none");
-    if (flowShown) drawFlows(); if (pings.length) drawPings();
+    if (flowShown) drawFlows(); if (pings.length) drawPings(); if (state.tz) drawNight();
   }
   function layout() {
     const r = mapbox.getBoundingClientRect(); if (r.width < 40 || r.height < 40) return;
@@ -291,11 +307,10 @@ function start(countries, topo, FLAGS, saved) {
     if (prev && prev.k > 1.01) { const ll = projection.invert(prev.invert([Wd / 2, Hd / 2])); if (ll && isFinite(ll[0])) keep = {k: prev.k, ll}; }
     Wd = r.width; Hd = r.height;
     svg.attr("viewBox", `0 0 ${Wd} ${Hd}`);
-    projection.fitExtent([[4, 4], [Wd - 4, Hd - 4]], {type: "Sphere"});
-    const top = path.bounds({type: "Sphere"})[0][1], centre = projection.translate(); projection.translate([centre[0], centre[1] - (top - 4)]);
+    projection.fitExtent([[10, 10], [Wd - 10, Hd - 10]], {type: "Sphere"});
     sphere.attr("d", path({type: "Sphere"})); grat.attr("d", path(d3.geoGraticule10()));
     for (const s of allShapes) s.el.setAttribute("d", path(s.f) || "");
-    syncLayers(); drawRegions(); drawFlows(); setPings();
+    syncLayers(); drawRegions(); drawFlows(); setPings(); drawNight();
     for (const s of seaLabels) { const p = projection([s.lon, s.lat]); s.el.attr("x", p[0]).attr("y", p[1]); }
     gDots.selectAll("*").remove(); dots.length = 0;
     for (const c of PLACES) {
@@ -363,6 +378,7 @@ function start(countries, topo, FLAGS, saved) {
   /* a set of codes that also lights up every member drawn through a union */
   const spread = (S, isos) => { const set = new Set(isos); for (const [iso, o] of S.m) if (o.via && set.has(o.via.iso)) set.add(iso); return set; };
   function paint() {
+    if (state.tz) return paintTz();
     const S = snap();
     for (const s of allShapes) { const k = s.iso ? klass(S.m.get(s.iso), S) : -1; s.el.style.fill = colour(k) || "var(--nodata)"; }
     for (const d of dots) d.el.style.fill = colour(klass(S.m.get(d.iso), S)) || "var(--nodata)";
@@ -379,6 +395,7 @@ function start(countries, topo, FLAGS, saved) {
 
   /* ---------- tooltip ---------- */
   function tipFor(target, e, withLife) {
+    if (state.tz && !withLife) return tzTip(target, e);
     const iso = target.dataset.iso, S = snap();
     tip.replaceChildren();
     if (!iso) tip.append(h("h4", null, target.dataset.name), h("p", null, "No separate figures"));
@@ -393,6 +410,7 @@ function start(countries, topo, FLAGS, saved) {
           h("dt", {class: on("pop")}, "Population"), h("dd", {class: "num"}, o.pop ? [fmtPop(o.pop.v), h("small", null, "  " + fmtShare(o.popShare)), yr(o.pop)] : "no data"),
           h("dt", {class: on("gdp")}, "GDP"), h("dd", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : "no data"),
           h("dt", {class: on("pc")}, "Per person"), h("dd", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel) + " world")] : "no data"),
+          o.ppp ? [h("dt", {class: on("ppp")}, "Buying power"), h("dd", {class: "num"}, fmtPc(o.ppp.v), h("small", null, "  " + fmtX(o.prel) + " world"))] : null,
           h("dt", {class: on("gr")}, S.year - (S.prev || S.year) > 1 ? "Growth a year" : "Growth"), h("dd", {class: "num"}, o.gr ? fmtGr(o.gr.v) : "no data"),
           life != null ? [h("dt", null, "Life expectancy"), h("dd", {class: "num"}, life.toFixed(1) + " years")] : null));
         tip.append(h("p", null, `${S.year} · ${D.units} · shares of the world total`));
@@ -436,7 +454,7 @@ function start(countries, topo, FLAGS, saved) {
   }
   /* the country on the map splits into its regions while the Regions tab is open */
   function syncRegions() {
-    const c = state.sel && byIso.get(state.sel), doc = c && state.tab === "regions" && hasRegions(c) && onMap() && !factNow ? REG.get(c.iso) : null;
+    const c = state.sel && byIso.get(state.sel), doc = c && state.tab === "regions" && hasRegions(c) && onMap() && !factNow && !state.tz ? REG.get(c.iso) : null;
     if (!doc || typeof doc !== "object") {
       if (regShown) { gReg.selectAll("*").remove(); for (const el of shapesOf.get(regShown.iso) || []) el.classList.remove("split"); regShown = null; svg.classed("focus", false); }
       return;
@@ -602,6 +620,7 @@ function start(countries, topo, FLAGS, saved) {
     return out;
   }
   function nextFact() {
+    if (state.tz) setTz(false);
     const all = factList();
     if (!factDeck.length) factDeck = d3.shuffle(d3.range(all.length)).filter(n => !factNow || all[n].text !== factNow.text);
     factNow = all[factDeck.pop() % all.length]; stickyHi = null; factSet = spread(snap(), factNow.isos);
@@ -622,13 +641,90 @@ function start(countries, topo, FLAGS, saved) {
     for (const o of pings) { const on = !globe || d3.geoDistance(o.ll, centre) < 1.5, q = on ? (globe ? orb(o.ll) : flat(o.ll)) : null; o.el.style.display = on ? "" : "none"; if (on) { o.el.setAttribute("cx", q[0]); o.el.setAttribute("cy", q[1]); o.el.setAttribute("r", 13 / (globe ? 1 : zk)); } }
   }
   function renderInsight() {
-    const box = $("#insight"); box.hidden = !factNow || state.view === "table"; if (box.hidden) return;
+    const box = $("#insight"); box.hidden = !(factNow || state.tz) || state.view === "table"; if (box.hidden) return;
+    if (state.tz) { box.replaceChildren(...tzCard().filter(Boolean)); return; }
     box.replaceChildren(h("div", {class: "ftop"}, h("span", {class: "ftag"}, "Fun fact"), factNow.src ? h("span", {class: "fsrc"}, factNow.src) : null,
         h("button", {class: "btn small", type: "button", onclick: nextFact}, "Another"), h("button", {class: "btn small", type: "button", onclick: closeFact, "aria-label": "Close the fun fact"}, "Close")),
       h("p", {class: "lead"}, factNow.text), factNow.detail ? h("p", {class: "sub"}, factNow.detail) : null);
   }
   const showFact = () => { renderInsight(); setPings(); };
   $("#fact").onclick = nextFact;
+
+  /* ---------- time zones: the clock around the world, right now ---------- */
+  let TZ = null, tzTimer = 0; const fmtCache = new Map(), TZB = [-9, -6, -3, -0.01, 0.01, 3, 6, 9];
+  fetch("data/timezones.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.zones) { TZ = j; renderPanel(); } }).catch(() => {});
+  /* minutes east of UTC for a zone at a moment, worked out by the visitor's own device (so daylight saving is always current) */
+  function tzOffset(zone, date) {
+    let f = fmtCache.get(zone);
+    if (f === undefined) { try { f = new Intl.DateTimeFormat("en-US", {timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit"}); } catch (e) { f = null; } fmtCache.set(zone, f); }
+    if (!f) return null; const p = {}; for (const x of f.formatToParts(date)) p[x.type] = +x.value;
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+  }
+  const clock = (date, off) => new Date(date.getTime() + off * 60000).toISOString().slice(11, 16);
+  const utcLabel = off => "UTC" + (off === 0 ? "" : (off > 0 ? "+" : "−") + Math.floor(Math.abs(off) / 60) + (off % 60 ? ":" + String(Math.abs(off) % 60).padStart(2, "0") : ""));
+  const homeOff = date => -date.getTimezoneOffset();
+  const aheadText = diff => { if (!diff) return "the same time as you"; const hrs = Math.abs(diff) / 60, n = Number.isInteger(hrs) ? hrs : hrs.toFixed(Math.abs(diff) % 30 ? 2 : 1); return `${n} hour${hrs === 1 ? "" : "s"} ${diff > 0 ? "ahead of" : "behind"} you`; };
+  /* a country's clock times: the capital's first, then one city for each other time it keeps */
+  function tzOf(iso, date) {
+    const zs = TZ && TZ.zones[iso]; if (!zs) return null; const groups = [];
+    for (const z of zs) { const off = tzOffset(z, date); if (off != null && !groups.some(q => q.off === off)) groups.push({off, city: z.split("/").pop().replace(/_/g, " ")}); }
+    return groups.length ? {main: groups[0].off, groups: groups.slice().sort((a, b) => b.off - a.off)} : null;
+  }
+  const tzClass = diff => d3.bisectRight(TZB, diff / 60), tzColour = k => k === 4 ? "var(--same)" : `var(--d${k < 4 ? k : k - 1})`;
+  function paintTz() {
+    const now = new Date(), home = homeOff(now), memo = new Map(), col = iso => { if (!memo.has(iso)) { const t = iso && tzOf(iso, now); memo.set(iso, t ? tzColour(tzClass(t.main - home)) : "var(--nodata)"); } return memo.get(iso); };
+    for (const s of allShapes) s.el.style.fill = col(s.iso);
+    for (const d of dots) d.el.style.fill = col(d.iso);
+    for (const l of labels) { const t = tzOf(l.iso, now); l.el.textContent = t ? clock(now, t.main) : ""; l.n = 5; }
+    endTemp();
+  }
+  /* where the sun is overhead right now: low-precision formulas from the Astronomical Almanac, good to a small fraction of a degree */
+  function subsolar(date) {
+    const d = date.getTime() / 86400000 - 10957.5, gm = (357.529 + 0.98560028 * d) * RADN, q = 280.459 + 0.98564736 * d;
+    const L = (q + 1.915 * Math.sin(gm) + 0.02 * Math.sin(2 * gm)) * RADN, e = (23.439 - 0.00000036 * d) * RADN;
+    const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+    return [((ra / RADN - gmst * 15) % 360 + 540) % 360 - 180, dec / RADN];
+  }
+  const gNight = g.insert("g", () => gDots.node()).attr("class", "nightside"), nightEls = [90, 84, 78].map(r => ({r, el: gNight.append("path").attr("class", "night").node()})), sunEl = gNight.append("circle").attr("class", "sun").node();
+  function drawNight() {
+    gNight.style("display", state.tz && onMap() ? null : "none"); if (!state.tz || !onMap()) return;
+    const sun = subsolar(new Date()), dark = [sun[0] + 180, -sun[1]], globe = mode === "globe", p = globe ? orb(sun) : flat(sun), up = !globe || d3.geoDistance(sun, [-rot[0], -rot[1]]) < 1.5;
+    for (const o of nightEls) o.el.setAttribute("d", path(d3.geoCircle().center(dark).radius(o.r).precision(3)()) || "");
+    sunEl.style.display = up ? "" : "none"; if (up) { sunEl.setAttribute("cx", p[0]); sunEl.setAttribute("cy", p[1]); sunEl.setAttribute("r", 6 / (globe ? 1 : zk)); }
+  }
+  function tzTip(target, e) {
+    const iso = target.dataset.iso, c = iso && byIso.get(iso), now = new Date(), t = c && tzOf(iso, now); if (!c) return;
+    tip.replaceChildren(...[h("h4", null, flag(c, "sm"), c.name)].concat(!t ? [h("p", null, "No time zone on record")] : [
+      h("p", {class: "big num"}, clock(now, t.main), h("small", null, "  " + utcLabel(t.main))), h("p", null, cap(aheadText(t.main - homeOff(now))) + "."),
+      t.groups.length > 1 ? h("p", null, `${t.groups.length} clock times: ` + t.groups.slice(0, 7).map(q => `${q.city} ${clock(now, q.off)}`).join(", ") + (t.groups.length > 7 ? ` and ${t.groups.length - 7} more` : "") + ".") : null]).filter(Boolean));
+    placeTip(e);
+  }
+  function tzCard() {
+    const now = new Date();
+    return [h("div", {class: "ftop"}, h("span", {class: "ftag"}, "Time zones"), h("span", {class: "fsrc"}, TZ ? `IANA time zone database ${TZ.tzdb}` : ""), h("button", {class: "btn small", type: "button", onclick: () => setTz(false)}, "Close")),
+      h("p", {class: "lead"}, `It is ${clock(now, homeOff(now))} where you are.`),
+      h("p", {class: "sub"}, "Each country shows its current time and is coloured by how far its clock is from yours. The shaded side of the planet is in darkness right now, and the yellow dot is where the sun is overhead. A country with several clock times takes its capital's colour.")];
+  }
+  function tzTick() { if (!state.tz) return; paintTz(); drawNight(); renderInsight(); renderLegend(); if (mode === "globe") drawGlobe(false); else onZoom(); }
+  function setTz(on) {
+    if (on && !TZ) return; state.tz = !!on; $("#tz").setAttribute("aria-pressed", String(state.tz)); clearInterval(tzTimer);
+    if (state.tz) { if (factNow) { factNow = null; factSet = null; setPings(); } if (!onMap()) setView("map"); tzTimer = setInterval(tzTick, 30000); }
+    else for (const l of labels) { const c = byIso.get(l.iso); l.el.textContent = c.name; l.n = c.name.length; }
+    syncLayers(); paint(); drawNight(); renderInsight(); if (mode === "globe") drawGlobe(false); else onZoom();
+  }
+  $("#tz").onclick = () => setTz(!state.tz);
+
+  /* ---------- fresh figures: the files are rebuilt on GitHub every day; this asks whether a newer set exists ---------- */
+  async function checkFresh(btn) {
+    const say = t => { btn.textContent = t; }; say("Checking…");
+    try {
+      const r = await fetch("data/countries.json", {cache: "no-store"}); if (!r.ok) throw new Error(r.status);
+      const built = (await r.json())[0].built;
+      if (built > W.built) { say("Newer figures found, loading…"); if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); } location.reload(); }
+      else say(`You have the latest (${fmtDate(W.built)})`);
+    } catch (e) { say("Could not check, no connection"); }
+  }
+  const freshBtn = () => { const b = h("button", {class: "linkish", type: "button"}, "Check for newer figures"); b.onclick = () => checkFresh(b); return b; };
 
   /* ---------- trade: each country's largest partners for goods (IMF) ---------- */
   let TRADE = null, flowShown = null;
@@ -637,7 +733,7 @@ function start(countries, topo, FLAGS, saved) {
   const gFlow = g.insert("g", () => gLabels.node()).attr("class", "flows");
   /* arrows between the selected country and its partners while the Trade tab is open */
   function syncFlows() {
-    const c = state.sel && byIso.get(state.sel), on = c && state.tab === "trade" && hasTrade(c) && onMap() && c.lat != null && !factNow;
+    const c = state.sel && byIso.get(state.sel), on = c && state.tab === "trade" && hasTrade(c) && onMap() && c.lat != null && !factNow && !state.tz;
     if (!on) { if (flowShown) { gFlow.selectAll("*").remove(); for (const s of allShapes) s.el.classList.remove("lit"); flowShown = null; } return; }
     if (flowShown && flowShown.iso === c.iso && flowShown.flow === state.tflow) return;
     gFlow.selectAll("*").remove(); for (const s of allShapes) s.el.classList.remove("lit");
@@ -697,13 +793,21 @@ function start(countries, topo, FLAGS, saved) {
   function renderChip() {
     const box = $("#selchip"), c = state.sel && byIso.get(state.sel); box.hidden = !c || !stacked.matches || !onMap(); $("#maphint").hidden = !!state.sel || hinted || !onMap();
     if (box.hidden) return;
-    box.replaceChildren(flag(c, "tiny"), h("b", null, c.name), h("span", null, "Profile ↓")); box.onclick = () => $("#panel").scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "start"});
+    box.replaceChildren(flag(c, "tiny"), h("b", null, c.name), h("span", null, "see profile")); box.onclick = () => $("#panel").scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "start"});
   }
 
   /* ---------- legend ---------- */
   function renderLegend() {
     const S = snap(), L = LENS[state.lens], n = L.breaks.length + 1, box = $("#legend"), mp = D.id === "mp";
     const ttl = h("div", {class: "ttl"}); let ticks, note;
+    if (state.tz) {
+      const now = new Date(), ramp = h("div", {class: "ramp"});
+      ttl.append(`Hours behind or ahead of your clock (${clock(now, homeOff(now))}, ${utcLabel(homeOff(now))})`);
+      for (let k = 0; k < 9; k++) ramp.append(h("span", {class: "sw", style: `left:calc(${k / 9 * 100}% + 1px);width:calc(${100 / 9}% - 2px);background:${tzColour(k)}`}));
+      ["9h behind", "6h", "3h", "", "", "3h", "6h", "9h ahead"].forEach((t, j) => { if (t) ramp.append(h("span", {class: "tk num", style: `left:${(j + 1) / 9 * 100}%`}, h("b", null, t))); });
+      ramp.append(h("span", {class: "tk num", style: "left:50%"}, h("b", null, "same")));
+      box.replaceChildren(ttl, h("div", {class: "scale"}, ramp, h("span", {class: "nod"}, h("i", {class: "nightkey"}), "Night"))); return;
+    }
     if (regShown) {
       const R = regionSnap(regShown.doc, S.year), who = byIso.get(regShown.iso), ramp = h("div", {class: "ramp"});
       ttl.append(`Regions of ${the(who)} in ${R.year}: GDP per person against the national average of ${fmtPc(R.base)}`);
@@ -723,6 +827,10 @@ function start(countries, topo, FLAGS, saved) {
     } else if (state.lens === "gdp") {
       ttl.append(`${gdpName()} in ${S.year}, as a share of the world's ${fmtUSD(S.wGdp, true)}`); ticks = SHARE.map(b => [b + "%", fmtUSD(b / 100 * S.wGdp)]);
       note = (mp ? "Maddison Project Database 2023, in 2011 dollars adjusted for what money buys in each country, so shares differ from the market-rate view since 1960." : "Current US dollars at market exchange rates. The class limits match the population map, so switching between the two shows where people and output part ways.") + early;
+    } else if (state.lens === "ppp") {
+      ttl.append(S.wPpp ? `What the average income buys in ${S.year}: GDP per person at local prices, against the world average of ${fmtPc(S.wPpp)}` : `Buying power: these figures start in 1990. Move the year forward to see them.`);
+      ticks = PCB.map((b, j) => [["⅛×", "¼×", "½×", "1×", "2×", "4×", "8×"][j], S.wPpp ? fmtTick(b * S.wPpp) : ""]);
+      note = "Purchasing power parity converts each country's income at the prices people pay at home, not at the exchange rate, so a dollar counts for more where living is cheap. Figures are in international dollars, where one dollar buys what it buys in the United States. World Bank, with IMF estimates for the latest years.";
     } else if (state.lens === "pc") {
       const sp = selPc(S), o = state.sel && S.m.get(state.sel), base = state.base === "sel" && sp ? sp : S.wPc;
       ttl.append(`GDP per person in ${S.year}, relative to`);
@@ -730,7 +838,7 @@ function start(countries, topo, FLAGS, saved) {
         h("button", {type: "button", "aria-pressed": String(base === S.wPc), onclick: () => { state.base = "world"; refresh(); }}, `World average ${fmtPc(S.wPc)}`),
         sp ? h("button", {type: "button", "aria-pressed": String(base !== S.wPc), onclick: () => { state.base = "sel"; refresh(); }}, `${(o.via || o.c).name} ${fmtPc(sp)}`) : null));
       if (!sp) ttl.append(h("span", {class: "hint"}, "Select a country to measure the world against it"));
-      ticks = PCB.map((b, j) => [["⅛×", "¼×", "½×", "1×", "2×", "4×", "8×"][j], fmtPc(b * base)]);
+      ticks = PCB.map((b, j) => [["⅛×", "¼×", "½×", "1×", "2×", "4×", "8×"][j], fmtTick(b * base)]);
       note = "Against the world average, a country's ratio is its share of world GDP divided by its share of world population." + (mp ? " In 2011 dollars at purchasing power." : "") + early;
     } else {
       ttl.append(S.prev != null && S.year - S.prev > 1 ? `Average yearly growth in real GDP, ${S.prev} to ${S.year}` : `Real GDP growth in ${S.year}`);
@@ -827,7 +935,7 @@ function start(countries, topo, FLAGS, saved) {
   const F = W.fetched || {};
   const sources = () => h("p", {class: "src"},
     D.id === "mp" ? "Population and GDP: Maddison Project Database 2023, in 2011 international dollars at purchasing power. " : "Population, GDP and indicators: World Bank, World Development Indicators; Taiwan and unpublished years from the IMF. ",
-    `Updated ${fmtDate(W.built)}. `, linkBtn("Sources and method", () => openSources()));
+    `Updated ${fmtDate(W.built)}. `, linkBtn("Sources and method", () => openSources()), " ", freshBtn());
 
   const lucky = () => { const pool = PLACES.filter(c => D.ser(c) && c.iso !== state.sel); select(pool[Math.floor(Math.random() * pool.length)].iso, {force: true}); };
   function regionRows(S) {
@@ -852,10 +960,10 @@ function start(countries, topo, FLAGS, saved) {
   function worldPanel(S) {
     const key = state.lens, R = S.rank[key], top = state.dir === "top";
     const list = (top ? R.list : R.list.slice().reverse()).slice(0, 12);
-    const title = {pop: ["Largest populations", "Smallest populations"], gdp: ["Largest economies", "Smallest economies"], pc: ["Highest GDP per person", "Lowest GDP per person"], gr: ["Fastest growing", "Fastest shrinking"]}[key][top ? 0 : 1];
-    const val = o => key === "pop" ? fmtPop(o.pop.v) : key === "gdp" ? fmtUSD(o.gdp.v * 1e6) : key === "pc" ? fmtPc(o.pc) : fmtGr(o.gr.v);
+    const title = {pop: ["Largest populations", "Smallest populations"], gdp: ["Largest economies", "Smallest economies"], pc: ["Highest GDP per person", "Lowest GDP per person"], ppp: ["Highest buying power per person", "Lowest buying power per person"], gr: ["Fastest growing", "Fastest shrinking"]}[key][top ? 0 : 1];
+    const val = o => key === "pop" ? fmtPop(o.pop.v) : key === "gdp" ? fmtUSD(o.gdp.v * 1e6) : key === "pc" ? fmtPc(o.pc) : key === "ppp" ? fmtPc(o.ppp.v) : fmtGr(o.gr.v);
     const max = d3.max(list, o => Math.abs(R.f(o))) || 1;
-    const color = o => key === "pop" ? "var(--people)" : key === "gdp" ? "var(--output)" : key === "pc" ? "var(--d6)" : o.gr.v < 0 ? "var(--r1)" : "var(--r4)";
+    const color = o => key === "pop" ? "var(--people)" : key === "gdp" ? "var(--output)" : key === "pc" || key === "ppp" ? "var(--d6)" : o.gr.v < 0 ? "var(--r1)" : "var(--r4)";
     return [
       h("h2", null, `The world in ${S.year}`),
       h("p", {class: "off"}, "Tap a country for its profile, regions and trade partners, drag the years to watch the weights shift, or ", linkBtn("open one at random", lucky), "."),
@@ -948,8 +1056,15 @@ function start(countries, topo, FLAGS, saved) {
     /* overview */
     const ov = sec.overview;
     if (!c.union) ov.push(h("div", {class: "chips"}, [c.region || c.sub, c.income && c.income !== "Not classified" ? c.income + " (World Bank)" : null, c.landlocked ? "Landlocked" : null].filter(Boolean).map(t => h("span", {class: "chip"}, t)),
-      hasRegions(c) ? h("button", {class: "chip go", type: "button", onclick: () => openTab("regions")}, `${RIDX.countries[c.iso].n} regions →`) : null,
-      hasTrade(c) ? h("button", {class: "chip go", type: "button", onclick: () => openTab("trade")}, "Trade partners →") : null));
+      (() => { const now = new Date(), t = tzOf(c.iso, now); return t ? h("span", {class: "chip"}, `Now ${clock(now, t.main)} (${utcLabel(t.main)})` + (t.groups.length > 1 ? `, ${t.groups.length} clock times` : "")) : null; })(),
+      hasRegions(c) ? h("button", {class: "chip go", type: "button", onclick: () => openTab("regions")}, `See its ${RIDX.countries[c.iso].n} regions`) : null,
+      hasTrade(c) ? h("button", {class: "chip go", type: "button", onclick: () => openTab("trade")}, "See its trade partners") : null));
+    if (!c.union && D.id === "wb" && o && o.ppp && o.pc && c.iso !== "USA") {
+      const level = o.pc / o.ppp.v, rk = S.rank.ppp.r.get(c.iso);
+      ov.push(h("p", {class: "callout buy"}, h("b", null, "What money buys. "), Math.abs(level - 1) < 0.03 ? `Prices in ${the(c)} are about the same as in the United States` : `Prices in ${the(c)} are about ${Math.round(Math.abs(1 - level) * 100)}% ${level < 1 ? "lower" : "higher"} than in the United States`,
+        `, so its GDP of ${fmtPc(o.pc)} per person buys what ${fmtPc(o.ppp.v)} would buy there.`, rk ? ` That puts it ${ordinal(rk)} of ${S.rank.ppp.list.length} for buying power.` : ""));
+    }
+    if (c.iso === "USA" && D.id === "wb" && o && o.ppp) ov.push(h("p", {class: "callout buy"}, h("b", null, "What money buys. "), `Buying power is measured in dollars at United States prices, so here it equals GDP per person: ${fmtPc(o.ppp.v)}, ${ordinal(S.rank.ppp.r.get(c.iso))} of ${S.rank.ppp.list.length}.`));
     if (c.union) ov.push(h("p", {class: "callout"}, `A historical unit. Maddison reports it as one until all of its successors have figures of their own, so the atlas draws it on today's borders.`));
     if (o && o.via) ov.push(h("p", {class: "callout"}, `For ${S.year}, Maddison reports today's ${c.name} as part of `, go(o.via.iso, o.via.name), `. The figures below are for ${o.via.name} as a whole.`));
     if (!has) {
@@ -994,7 +1109,8 @@ function start(countries, topo, FLAGS, saved) {
       ["Currency", c.cur && c.cur.length ? c.cur.map(u => `${u.name} (${u.code})`).join(", ") : null],
       ["Head of state", c.hos], ["Head of government", c.hog],
       ["United Nations", c.un === "member" ? "Member state" : c.un === "observer" ? "Observer state" : null],
-      ["Drives on the", c.drive], ["Calling code", c.idd], ["Web domain", c.tld]].filter(f => f[1]);
+      ["Drives on the", c.drive], ["Calling code", c.idd], ["Web domain", c.tld],
+      ["Time now", (() => { const now = new Date(), t = tzOf(c.iso, now); return !t ? null : t.groups.length === 1 ? `${clock(now, t.main)} (${utcLabel(t.main)}), ${aheadText(t.main - homeOff(now))}` : t.groups.map(q => `${q.city} ${clock(now, q.off)}`).join(", "); })()]].filter(f => f[1]);
     if (facts.length) sec.facts.push(h("dl", {class: "facts", style: "margin-top:16px"}, facts.map(([k, v]) => [h("dt", null, k), h("dd", null, v)])),
       c.hos && F.leaders_list ? h("p", {class: "cap"}, `Leaders as listed by UN Protocol on ${fmtDate(F.leaders_list)}.`) : null);
     const nb = (c.borders || []).filter(b => byIso.has(b));
@@ -1044,19 +1160,20 @@ function start(countries, topo, FLAGS, saved) {
   /* ---------- table ---------- */
   function renderTable() {
     const S = snap(), box = $("#tablebox"), sort = state.sort || {key: state.lens, dir: -1};
-    const get = {name: o => o.c.name, pop: o => o.pop ? o.pop.v : null, gdp: o => o.gdp ? o.gdp.v : null, pc: o => o.pc, gr: o => o.gr ? o.gr.v : null}[sort.key];
+    const get = {name: o => o.c.name, pop: o => o.pop ? o.pop.v : null, gdp: o => o.gdp ? o.gdp.v : null, pc: o => o.pc, ppp: o => o.ppp ? o.ppp.v : null, gr: o => o.gr ? o.gr.v : null}[sort.key];
     const rows = S.ents.slice().sort((a, b) => { const x = get(a), y = get(b); if (x == null) return y == null ? 0 : 1; if (y == null) return -1; return sort.dir * (sort.key === "name" ? x.localeCompare(y) : x - y); });
     const th = (key, label) => h("th", {"aria-sort": sort.key === key ? (sort.dir < 0 ? "descending" : "ascending") : null, scope: "col"},
       h("button", {type: "button", onclick: () => { state.sort = {key, dir: sort.key === key ? -sort.dir : key === "name" ? 1 : -1}; renderTable(); }}, label + (sort.key === key ? (sort.dir < 0 ? " ↓" : " ↑") : "")));
     const yr = x => x && x.old ? h("small", null, " " + x.y) : null, set = selSet();
     box.replaceChildren(h("table", null,
       h("caption", {style: "caption-side:bottom;text-align:left;padding:8px 10px;color:var(--ink3);font-size:12px"}, `${S.year} · ${D.units} · small figures are shares of the world total and multiples of the world average`),
-      h("thead", null, h("tr", null, h("th", {scope: "col"}, h("button", {type: "button", disabled: true}, "#")), th("name", "Country"), th("pop", "Population"), th("gdp", "GDP"), th("pc", "GDP per person"), th("gr", "Growth"))),
+      h("thead", null, h("tr", null, h("th", {scope: "col"}, h("button", {type: "button", disabled: true}, "#")), th("name", "Country"), th("pop", "Population"), th("gdp", "GDP"), th("pc", "GDP per person"), D.id === "wb" ? th("ppp", "Buying power") : null, th("gr", "Growth"))),
       h("tbody", null, rows.map((o, j) => h("tr", {class: set && set.has(o.c.iso) ? "sel" : null, onclick: () => select(o.c.iso, {force: true})},
         h("td", {class: "num"}, j + 1), h("td", null, h("span", {class: "nm"}, flag(o.c, "sm"), o.c.name)),
         h("td", {class: "num"}, o.pop ? [fmtPop(o.pop.v), h("small", null, "  " + fmtShare(o.popShare)), yr(o.pop)] : "–"),
         h("td", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : "–"),
         h("td", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel))] : "–"),
+        D.id === "wb" ? h("td", {class: "num"}, o.ppp ? [fmtPc(o.ppp.v), h("small", null, "  " + fmtX(o.prel))] : "–") : null,
         h("td", {class: "num"}, o.gr ? fmtGr(o.gr.v) : "–"))))));
   }
 
@@ -1118,7 +1235,8 @@ function start(countries, topo, FLAGS, saved) {
   /* ---------- sources dialog ---------- */
   const dlg = $("#sources");
   function openSources() {
-    $("#srcBuilt").textContent = `Data refreshed on ${fmtDate(W.built)}.`;
+    $("#srcBuilt").textContent = `These figures were built on ${fmtDate(W.built)}.`; $("#srcFresh").replaceChildren(freshBtn());
+    $("#srcTz").textContent = TZ ? `Release ${TZ.tzdb}, ${Object.keys(TZ.zones).length} countries and territories.` : "";
     $("#srcWb").textContent = F.wb ? `Release of ${fmtDate(F.wb)}.` : "";
     $("#srcImf").textContent = F.imf ? `Read on ${fmtDate(F.imf)}.` : "";
     $("#srcHdi").textContent = F.hdi_report ? `${F.hdi_report} report.` : "";
@@ -1154,11 +1272,13 @@ function start(countries, topo, FLAGS, saved) {
   }
   function syncYear() { const n = D.years.length; $("#yr").max = n - 1; $("#yr").value = state.i; $("#yrOut").textContent = D.years[state.i]; $("#yrFirst").textContent = D.years[0]; $("#yr").setAttribute("aria-valuetext", D.years[state.i]); }
   function setYear(i) { state.i = Math.max(0, Math.min(D.years.length - 1, i)); syncYear(); refresh(); }
-  function setLens(k) { state.lens = k; state.sort = null; stickyHi = null; for (const b of $$("#lens button")) b.setAttribute("aria-pressed", String(b.dataset.lens === k)); refresh(); }
+  function setLens(k) { if (state.tz) setTz(false); state.lens = k; state.sort = null; stickyHi = null; for (const b of $$("#lens button")) b.setAttribute("aria-pressed", String(b.dataset.lens === k)); refresh(); }
   function setDs(id) {
     if (!DS[id] || id === state.ds) return;
     const year = D.years[state.i]; play(false);
     state.ds = id; D = DS[id]; state.i = nearest(D.years, year); state.sort = null; stickyHi = null;
+    if (id === "mp" && state.lens === "ppp") { state.lens = "pc"; for (const b of $$("#lens button")) b.setAttribute("aria-pressed", String(b.dataset.lens === "pc")); }
+    $('#lens [data-lens="ppp"]').disabled = id === "mp"; $('#lens [data-lens="ppp"]').title = id === "mp" ? "Since 1820, GDP per person is already measured at purchasing power" : "";
     const c = state.sel && byIso.get(state.sel); if (c && c.union && id === "wb") state.sel = null;
     for (const b of $$("#era button")) b.setAttribute("aria-pressed", String(b.dataset.ds === id));
     syncYear(); markSel(); refresh();
@@ -1168,7 +1288,8 @@ function start(countries, topo, FLAGS, saved) {
     state.view = v; for (const b of $$("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === v));
     $("#colmap").classList.toggle("table", v === "table"); $("#tablebox").hidden = v !== "table";
     $("#map").toggleAttribute("hidden", !onMap()); $("#bubbles").toggleAttribute("hidden", v !== "bubbles"); $("#zoomer").hidden = !onMap();
-    mapbox.classList.toggle("tall", v === "bubbles" || v === "globe"); tip.hidden = true;
+    mapbox.classList.toggle("tall", v === "bubbles" || v === "globe"); mapbox.classList.toggle("space", onMap()); tip.hidden = true;
+    if (state.tz && !onMap()) setTz(false);
     renderInsight(); writeHash(); syncLayers();
     if (v === "table") renderTable(); else requestAnimationFrame(() => { if (onMap()) layout(); else renderBubbles(); });
   }
@@ -1197,7 +1318,7 @@ function start(countries, topo, FLAGS, saved) {
     const parts = location.hash.slice(1).toLowerCase().split("-"); if (parts.length < 2) return;
     let sel = state.sel, year = null, lens = state.lens, ds = state.ds, view = state.view;
     for (const t of parts) {
-      if (["pop", "gdp", "pc", "gr"].includes(t)) lens = t; else if (t === "wb" || t === "mp") ds = t; else if (["map", "globe", "bubbles", "table"].includes(t)) view = t;
+      if (["pop", "gdp", "pc", "ppp", "gr"].includes(t)) lens = t; else if (t === "wb" || t === "mp") ds = t; else if (["map", "globe", "bubbles", "table"].includes(t)) view = t;
       else if (/^\d{4}$/.test(t)) year = +t; else if (t === "world") sel = null; else if (byIso.has(t.toUpperCase())) sel = t.toUpperCase();
     }
     if (ds !== state.ds) setDs(ds);

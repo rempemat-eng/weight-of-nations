@@ -2,7 +2,9 @@
 
 An interactive atlas of where the world's people live and where its output is made, country by country, from 1820 to today. It is a plain static web app: one HTML page, one stylesheet, one script and three data files. There is nothing to build.
 
-- **Map**, **Globe**, **Bubbles** and **Table** views of population, GDP, GDP per person and growth; the globe turns with one finger and zooms with a pinch
+- **Map**, **Globe**, **Bubbles** and **Table** views of population, GDP, GDP per person, buying power and growth, shown on a night-sky stage; the globe turns with one finger and zooms with a pinch
+- **Buying power**: GDP per person at purchasing power parity, so incomes are compared at the prices people pay at home; each profile says how much cheaper or dearer the country is than the United States
+- **Time zones** button: the current time in every country, coloured by how far its clock is from yours, with the night side of the planet shaded and the point where the sun is overhead
 - **Regions**: 42 countries split into their states, provinces or statistical regions (667 in all), with population, GDP, GDP per person against the national average, growth, life expectancy, unemployment, education and household income
 - **Trade**: every country's ten largest partners for goods exports and imports, drawn as arrows on the map or globe
 - **Fun fact** button: a random fact worked out from the current figures, with the countries it is about lit up on the map
@@ -37,13 +39,16 @@ An interactive atlas of where the world's people live and where its output is ma
 
 ## Automatic updates
 
-`.github/workflows/update-and-deploy.yml` runs every Monday at 05:17 UTC, and whenever you press **Run workflow** in the Actions tab. It:
+`.github/workflows/update-and-deploy.yml` runs every day at 04:43 UTC, and whenever you press **Run workflow** in the Actions tab. It:
 
-1. runs `scripts/build_data.py`, which downloads the latest figures and rebuilds `data/countries.json`, `scripts/build_regions.py`, which does the same for `data/regions/`, and `scripts/build_trade.py` for `data/trade.json`;
+1. runs `scripts/build_data.py`, which downloads the latest figures and rebuilds `data/countries.json`, `scripts/build_regions.py`, which does the same for `data/regions/`, `scripts/build_trade.py` for `data/trade.json` and `scripts/build_timezones.py` for `data/timezones.json`;
 2. checks the result (number of countries, plausible world totals, no sudden loss of data);
-3. commits the refreshed data and republishes the site.
+3. runs `scripts/keep_stamps.py`, which puts the published files back when nothing but their date stamps changed, so a commit means new figures (or, once a month, a record that the sources were checked);
+4. commits the refreshed data and republishes the site.
 
-If the World Bank cannot be reached, or the checks fail, nothing is published and the site keeps its previous data. If one of the other sources fails, its last good copy in `sources/cache/` is used and the log says so; if the OECD or the IMF's trade service cannot be reached, the regional and trade files simply stay as they are. GitHub pauses scheduled workflows in repositories with no activity for 60 days; the weekly data commit counts as activity.
+So a new release from the World Bank, the IMF or the OECD reaches the site within a day. In the app, **Check for newer figures** (under every profile and in **Sources**) asks the site whether a newer build exists and reloads if so; otherwise the app picks new files up the next time it is opened with a connection.
+
+If the World Bank cannot be reached, or the checks fail, nothing is published and the site keeps its previous data. If one of the other sources fails, its last good copy in `sources/cache/` is used and the log says so; if the OECD or the IMF's trade service cannot be reached, the regional and trade files simply stay as they are. GitHub pauses scheduled workflows in repositories with no activity for 60 days; the data commits count as activity, and the monthly check-date commit guarantees one. GitHub can also delay or skip a scheduled run when it is busy, which is why the run is daily.
 
 When the World Bank publishes a new year, the slider extends by itself.
 
@@ -74,7 +79,7 @@ The script needs Python 3.9 or later and `curl`, both of which a Mac already has
 | `scripts/build_trade.py` | downloads the IMF's partner-country trade table and rebuilds `data/trade.json` |
 | `scripts/region_outlines/` | one-off: links OECD regions to Natural Earth outlines and writes `sources/regions/` (needs geopandas and Node) |
 | `sources/` | inputs that do not change week to week, and `cache/` with the last good copy of each download |
-| `.github/workflows/` | the weekly refresh and the deployment |
+| `.github/workflows/` | the daily refresh and the deployment |
 
 ## Sources
 
@@ -88,6 +93,8 @@ The script needs Python 3.9 or later and `curl`, both of which a Mac already has
 | Currencies | [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html), published by SIX |
 | Capitals, languages, borders, calling codes, domains | [world-countries](https://github.com/mledoze/countries) 5.1.0 (ODbL), cross-checked |
 | Driving side, titles of linked articles | [Wikidata](https://www.wikidata.org/) (CC0) |
+| Buying power (GDP per person at purchasing power parity, from 1990) | [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), from the International Comparison Program; IMF for Taiwan and the latest years |
+| Time zones of each country | [IANA Time Zone Database](https://www.iana.org/time-zones) (public domain); the current time comes from the visitor's device |
 | Trade partners | [IMF, International Trade in Goods by partner country](https://data.imf.org/en/datasets/IMF.STA:IMTS) (formerly Direction of Trade Statistics) |
 | Regions within countries | [OECD Regional Database](https://www.oecd.org/en/data/datasets/oecd-regional-database.html), large regions (CC BY 4.0) |
 | Region outlines | [Natural Earth](https://www.naturalearthdata.com/) 1:10m states and provinces (public domain), grouped into OECD regions |
@@ -99,7 +106,7 @@ The app's own **Sources** button explains how the figures are combined: fixed sh
 ## Fun facts
 
 The facts behind the **Fun fact** button are not stored anywhere: `factList()` in `app.js` works each one out from the
-data when the button is pressed, so the counts follow the weekly refresh by themselves. To add one, add a line of the form
+data when the button is pressed, so the counts follow the daily refresh by themselves. To add one, add a line of the form
 `add("sentence", listOfCountries, "optional detail", "source")` inside that function; the countries in the list are the
 ones that light up. Facts that would rest on contested lists or on heavily revised latest-year estimates are left out on
 purpose.
@@ -120,7 +127,7 @@ together, as are East and North Kalimantan; Russia's Tyumen and Arkhangelsk incl
 source, and its figures end in 2019; Norway's offshore oil and gas is not assigned to any region. Portugal, Costa Rica
 and Egypt are left out because their statistical regions do not follow the units that open outlines exist for.
 
-Shares and the comparison with the national average use the sum of a country's regions as the base. The weekly run
+Shares and the comparison with the national average use the sum of a country's regions as the base. The daily run
 checks that this sum stays close to the OECD's national figure and stops if it does not.
 
 ## How the long-run file was made

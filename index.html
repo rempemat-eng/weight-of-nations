@@ -25,7 +25,10 @@
       <h1>The Weight of Nations</h1>
       <p id="tagline">Where the world's people live and where its output is made, country by country, from 1820 to today</p>
     </div>
-    <button class="btn factbtn" id="fact" type="button" title="Show a fact worked out from the latest figures and light up the countries it is about"><span aria-hidden="true">✦</span> Fun fact</button>
+    <div class="brandbtns">
+      <button class="btn factbtn" id="fact" type="button" title="Show a fact worked out from the latest figures and light up the countries it is about"><span aria-hidden="true">✦</span> <i class="lg">Fun fact</i><i class="sm">Fact</i></button>
+      <button class="btn factbtn" id="tz" type="button" aria-pressed="false" title="Show what time it is in every country right now, and where it is day and night"><span aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 1a5 5 0 0 1 0 10z" fill="currentColor"/></svg></span> <i class="lg">Time zones</i><i class="sm">Time</i></button>
+    </div>
   </div>
   <div class="tools">
     <div class="search">
@@ -44,9 +47,10 @@
 
 <section class="ctrl">
   <div class="seg lens" id="lens" role="group" aria-label="Colour by">
-    <button type="button" data-lens="pop" aria-pressed="true">Population</button>
+    <button type="button" data-lens="pop" aria-pressed="true"><i class="lg">Population</i><i class="sm">People</i></button>
     <button type="button" data-lens="gdp" aria-pressed="false">GDP</button>
-    <button type="button" data-lens="pc" aria-pressed="false">GDP per person</button>
+    <button type="button" data-lens="pc" aria-pressed="false" title="Output per person in US dollars at market exchange rates"><i class="lg">GDP per person</i><i class="sm">Per person</i></button>
+    <button type="button" data-lens="ppp" aria-pressed="false" title="What the average income buys at local prices (GDP per person at purchasing power parity)">Buying power</button>
     <button type="button" data-lens="gr" aria-pressed="false">Growth</button>
   </div>
   <div class="year">
@@ -64,7 +68,8 @@
 <main class="stage" id="stage">
   <div class="col-map" id="colmap">
     <div class="insight" id="insight" hidden aria-live="polite"></div>
-    <div class="mapbox" id="mapbox">
+    <div class="mapbox space" id="mapbox">
+      <div class="stars" id="stars" aria-hidden="true"></div>
       <svg id="map" role="img" aria-label="World map shaded by the selected measure. The Table view lists every value."></svg>
       <svg id="bubbles" role="img" aria-label="Bubble chart of life expectancy against GDP per person. The Table view lists every value." hidden></svg>
       <div class="zoomer" id="zoomer"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zreset" aria-label="Reset the map" title="Reset the map">&#8962;</button></div>
@@ -82,12 +87,14 @@
 <dialog id="sources" aria-labelledby="srcTitle">
   <div class="dlg">
     <div class="dlg-head"><h2 id="srcTitle">Sources and method</h2><button class="btn" id="srcClose" type="button">Close</button></div>
-    <p id="srcBuilt" class="dlg-built"></p>
+    <p class="dlg-built"><span id="srcBuilt"></span> <span id="srcFresh"></span></p>
+    <p class="dlg-built">The figures are not typed in by hand. Once a day a script on GitHub downloads every source below, checks the numbers and republishes the atlas when anything has changed, so a new release from the World Bank or the IMF appears here within a day. The app picks the new files up the next time it is opened with a connection.</p>
     <h3>Figures since 1960</h3>
     <ul>
       <li><a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank, World Development Indicators</a>: population, GDP in current US dollars at market exchange rates, real GDP growth, life expectancy and the indicators in each profile. <span id="srcWb"></span></li>
       <li><a href="https://www.imf.org/en/Publications/WEO" target="_blank" rel="noopener">IMF, World Economic Outlook</a>: Taiwan, years the World Bank has not yet published (marked as IMF estimates), growth projections and government debt. <span id="srcImf"></span></li>
       <li><a href="https://hdr.undp.org/data-center/human-development-index" target="_blank" rel="noopener">UNDP, Human Development Report</a>: the Human Development Index. <span id="srcHdi"></span></li>
+      <li>Buying power is <a href="https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD" target="_blank" rel="noopener">GDP per person at purchasing power parity</a> in current international dollars (World Bank, from the International Comparison Program's price surveys; available from 1990). It converts incomes at the prices people pay at home, not at the exchange rate. The price level quoted in a profile is market-rate GDP per person divided by this figure. It is an average over everything an economy produces, not a cost-of-living index for a visitor.</li>
     </ul>
     <h3>Figures since 1820</h3>
     <ul>
@@ -99,6 +106,11 @@
     <ul>
       <li><a href="https://data.imf.org/en/datasets/IMF.STA:IMTS" target="_blank" rel="noopener">IMF, International Trade in Goods by partner country</a> (formerly the Direction of Trade Statistics): annual goods exports and imports in US dollars. <span id="srcTrade"></span></li>
       <li>Goods only. Exports are valued as they leave the exporting country and imports include freight and insurance, so two countries' records of the same trade differ. Where a country does not report, the IMF estimates its trade from its partners' records.</li>
+    </ul>
+    <h3>Time zones</h3>
+    <ul>
+      <li><a href="https://www.iana.org/time-zones" target="_blank" rel="noopener">IANA Time Zone Database</a>: which zones each country keeps. <span id="srcTz"></span> The current time and daylight saving in each zone come from your own device, which carries the same database. Colours follow the capital's clock.</li>
+      <li>Day and night are computed from the sun's position with the low-precision formulas of the Astronomical Almanac, accurate to a small fraction of a degree. The three shades of darkness step at sunset, and at 6 and 12 degrees below the horizon.</li>
     </ul>
     <h3>Fun facts</h3>
     <ul>
