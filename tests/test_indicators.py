@@ -95,7 +95,7 @@ with sync_playwright() as p:                                                    
         tile = pg.evaluate('document.querySelector(".tile.wide").innerText')          # the wide tile at the top of the profile
         if ind['name'] not in tile or not close(tile.split(ind['name'])[-1], got[0], dec):  # its name and its figure
             issues.append(f'{key}: Germany tile shows "{tile[:60]}", expected {got[0]}')
-        if got[1] != 2025 and f'{got[1]} figure' not in tile:                         # an older figure must be marked with its year
+        if got[1] != 2025 and f'in {got[1]}' not in tile:                             # an older figure must be marked with its year
             issues.append(f'{key}: Germany tile does not say the figure is from {got[1]}')
         pg.click('#zreset')                                                           # zoom out so Poland is on screen
         pg.wait_for_timeout(350)                                                      # wait for the zoom

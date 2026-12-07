@@ -66,6 +66,18 @@ const fmtDate = iso => { const d = new Date(iso + "T00:00:00Z"); return isNaN(d)
 const SHARE = [0.01, 0.05, 0.25, 1, 3, 10], PCB = [1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8], GRB = [-6, -3, 0, 3, 6];
 const state = {ds: "wb", i: -1, lens: "pop", sel: null, base: "world", dir: "top", view: "map", sort: null, tab: "overview", note: false, reg: null, rsort: "pc", tflow: "x", tz: false};
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Borders that show on any colour: a dark line around light fills and a light line around dark ones.
+   tint() sets a shape's fill and, through the CSS variables --e and --es, the matching border and the
+   stronger outline used when the shape is hovered or selected. */
+const lightFill = new Map();
+function isLight(v) {
+  if (!lightFill.has(v)) {
+    const txt = getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim(), ok = /^oklch\(\s*([\d.]+)/.exec(txt), c = ok ? null : d3.color(txt);
+    lightFill.set(v, (ok ? +ok[1] : c ? d3.lab(c).l / 100 : .5) > .6);
+  }
+  return lightFill.get(v);
+}
+const tint = (el, fill) => { const light = isLight(fill); el.style.fill = fill; el.style.setProperty("--e", light ? "var(--edge-d)" : "var(--edge-l)"); el.style.setProperty("--es", light ? "var(--mark-d)" : "var(--mark-l)"); };
 const stacked = matchMedia("(max-width: 980px)");
 const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
 
@@ -396,8 +408,10 @@ function start(countries, topo, FLAGS, saved) {
     syncLayers(); setPings(); drawGlobe(false); paint(); markSel();
   }
   function onZoom() {
-    for (const d of dots) { d.el.setAttribute("r", (zk < 1.6 ? 2.6 : 3.6) / zk); d.el.style.display = d.size * zk < 9 ? "" : "none"; }
-    for (const s of seaLabels) s.el.style("font-size", 13 / zk + "px").style("display", zk > 5 ? "none" : null);
+    /* on a small map the island markers shrink and the ocean names wait until there is room for them */
+    const small = Math.max(.55, Math.min(1, Wd / 820));
+    for (const d of dots) { d.el.setAttribute("r", (zk < 1.6 ? 2.6 * small : 3.6) / zk); d.el.style.display = d.size * zk < 9 ? "" : "none"; }
+    for (const s of seaLabels) s.el.style("font-size", 13 / zk + "px").style("display", zk > 5 || Wd * zk < 620 ? "none" : null);
     for (const l of labels) {
       const show = l.ok && l.w * zk > l.n * 7.3 + 10 && l.h * zk > 16;
       l.el.style.display = show ? "" : "none";
@@ -488,9 +502,14 @@ function start(countries, topo, FLAGS, saved) {
   function paint() {
     if (state.tz) return paintTz();
     const S = snap(), dashed = !!LENS[state.lens].est;
-    for (const s of allShapes) { const o = s.iso ? S.m.get(s.iso) : null, k = o ? klass(o, S) : -1; s.el.style.fill = colour(k) || "var(--nodata)"; s.el.classList.toggle("est", dashed && !!o && !!o.est); }
-    for (const d of dots) d.el.style.fill = colour(klass(S.m.get(d.iso), S)) || "var(--nodata)";
+    for (const s of allShapes) { const o = s.iso ? S.m.get(s.iso) : null, k = o ? klass(o, S) : -1; tint(s.el, colour(k) || "var(--nodata)"); s.el.classList.toggle("est", dashed && !!o && !!o.est); }
+    for (const d of dots) tint(d.el, colour(klass(S.m.get(d.iso), S)) || "var(--nodata)");
+    inkLabels(iso => colour(klass(S.m.get(iso), S)) || "var(--nodata)");
     endTemp();
+  }
+  /* a country's name is written dark on a light fill and light on a dark one, each with a thin halo of the opposite tone */
+  function inkLabels(fillOf) {
+    for (const l of labels) { const light = isLight(fillOf(l.iso)); l.el.style.setProperty("--lf", light ? "var(--mark-d)" : "var(--mark-l)"); l.el.style.setProperty("--lh", light ? "var(--halo-l)" : "var(--halo-d)"); }
   }
   const selSet = () => { const c = state.sel && byIso.get(state.sel); return c ? new Set(c.union ? c.members : [c.iso]) : null; };
   function markSel() {
@@ -581,7 +600,7 @@ function start(countries, topo, FLAGS, saved) {
       drawRegions();
     }
     const R = regionSnap(doc, snap().year);
-    for (const [id, o] of regShown.els) { const x = R.m.get(id); o.el.style.fill = x && x.k >= 0 ? `var(--d${x.k})` : "var(--nodata)"; o.el.classList.toggle("sel", state.reg === id); }
+    for (const [id, o] of regShown.els) { const x = R.m.get(id); tint(o.el, x && x.k >= 0 ? `var(--d${x.k})` : "var(--nodata)"); o.el.classList.toggle("sel", state.reg === id); }
     const top = state.reg && regShown.els.get(state.reg); if (top) top.el.parentNode.appendChild(top.el);
   }
   /* on the globe, regions on the far side are skipped and a lighter outline is used while it moves */
@@ -752,9 +771,10 @@ function start(countries, topo, FLAGS, saved) {
   function renderInsight() {
     const box = $("#insight"); box.hidden = !(factNow || state.tz) || state.view === "table"; if (box.hidden) return;
     if (state.tz) { box.replaceChildren(...tzCard().filter(Boolean)); return; }
-    box.replaceChildren(h("div", {class: "ftop"}, h("span", {class: "ftag"}, "Fun fact"), factNow.src ? h("span", {class: "fsrc"}, factNow.src) : null,
+    /* replaceChildren would print a missing piece as the word "null", so the list is filtered first */
+    box.replaceChildren(...[h("div", {class: "ftop"}, h("span", {class: "ftag"}, "Fun fact"), factNow.src ? h("span", {class: "fsrc"}, factNow.src) : null,
         h("button", {class: "btn small", type: "button", onclick: nextFact}, "Another"), h("button", {class: "btn small", type: "button", onclick: closeFact, "aria-label": "Close the fun fact"}, "Close")),
-      h("p", {class: "lead"}, factNow.text), factNow.detail ? h("p", {class: "sub"}, factNow.detail) : null);
+      h("p", {class: "lead"}, factNow.text), factNow.detail ? h("p", {class: "sub"}, factNow.detail) : null].filter(Boolean));
   }
   const showFact = () => { renderInsight(); setPings(); };
   $("#fact").onclick = nextFact;
@@ -767,7 +787,8 @@ function start(countries, topo, FLAGS, saved) {
     return {name: q.name, more: q, pre: q.ramp, breaks: q.breaks, only: "wb", fallback: "pop", val: get, raw: get, fmt: o => fmtM(q, o[k].v), bar: () => `var(--${q.ramp}4)`, top: q.top,
       legend(S, ttl) {
         const w = at(D, W.x, k, S.i);
-        ttl.append(`${q.name} in ${S.year}. ${q.what}` + (w ? ` World: ${fmtM(q, w.v)}.` : ""));
+        const newest = d3.max(S.ents, o => o[k] ? o[k].y : null);
+        ttl.append((newest && newest < S.year ? `${q.name}, latest figures (${newest}). ` : `${q.name} in ${S.year}. `) + q.what + (w ? ` World: ${fmtM(q, w.v)}.` : ""));
         return {ticks: q.breaks.map(b => [nf(b, decimals(b)) + (q.unit === "%" ? "%" : ""), ""]),
           note: `${q.source}.` + (q.note ? " " + q.note : "") + " Where a year has no figure, the latest one from the five years before is shown with its year."};
       }};
@@ -815,9 +836,10 @@ function start(countries, topo, FLAGS, saved) {
   const tzClass = diff => d3.bisectRight(TZB, diff / 60), tzColour = k => k === 4 ? "var(--same)" : `var(--d${k < 4 ? k : k - 1})`;
   function paintTz() {
     const now = new Date(), home = homeOff(now), memo = new Map(), col = iso => { if (!memo.has(iso)) { const t = iso && tzOf(iso, now); memo.set(iso, t ? tzColour(tzClass(t.main - home)) : "var(--nodata)"); } return memo.get(iso); };
-    for (const s of allShapes) { s.el.style.fill = col(s.iso); s.el.classList.remove("est"); }
-    for (const d of dots) d.el.style.fill = col(d.iso);
+    for (const s of allShapes) { tint(s.el, col(s.iso)); s.el.classList.remove("est"); }
+    for (const d of dots) tint(d.el, col(d.iso));
     for (const l of labels) { const t = tzOf(l.iso, now); l.el.textContent = t ? clock(now, t.main) : ""; l.n = 5; }
+    inkLabels(col);
     endTemp();
   }
   /* where the sun is overhead right now: low-precision formulas from the Astronomical Almanac, good to a small fraction of a degree */
@@ -943,10 +965,10 @@ function start(countries, topo, FLAGS, saved) {
     const S = snap(), L = LENS[state.lens], n = L.breaks.length + 1, box = $("#legend"), mp = D.id === "mp";
     const ttl = h("div", {class: "ttl"}); let ticks, note;
     if (state.tz) {
-      const now = new Date(), ramp = h("div", {class: "ramp"});
-      ttl.append(`Hours behind or ahead of your clock (${clock(now, homeOff(now))}, ${utcLabel(homeOff(now))})`);
+      const now = new Date(), ramp = h("div", {class: "ramp one"});
+      ttl.append(`Hours behind (−) or ahead (+) of your clock (${clock(now, homeOff(now))}, ${utcLabel(homeOff(now))})`);
       for (let k = 0; k < 9; k++) ramp.append(h("span", {class: "sw", style: `left:calc(${k / 9 * 100}% + 1px);width:calc(${100 / 9}% - 2px);background:${tzColour(k)}`}));
-      ["9h behind", "6h", "3h", "", "", "3h", "6h", "9h ahead"].forEach((t, j) => { if (t) ramp.append(h("span", {class: "tk num", style: `left:${(j + 1) / 9 * 100}%`}, h("b", null, t))); });
+      ["−9h", "−6h", "−3h", "", "", "+3h", "+6h", "+9h"].forEach((t, j) => { if (t) ramp.append(h("span", {class: "tk num", style: `left:${(j + 1) / 9 * 100}%`}, h("b", null, t))); });
       ramp.append(h("span", {class: "tk num", style: "left:50%"}, h("b", null, "same")));
       box.replaceChildren(ttl, h("div", {class: "scale"}, ramp, h("span", {class: "nod"}, h("i", {class: "nightkey"}), "Night"))); return;
     }
@@ -954,7 +976,7 @@ function start(countries, topo, FLAGS, saved) {
       const R = regionSnap(regShown.doc, S.year), who = byIso.get(regShown.iso), ramp = h("div", {class: "ramp"});
       ttl.append(`Regions of ${the(who)} in ${R.year}: GDP per person against the national average of ${fmtPc(R.base)}`);
       for (let k = 0; k < 8; k++) ramp.append(h("span", {class: "sw", style: `left:calc(${k / 8 * 100}% + 1px);width:calc(${100 / 8}% - 2px);background:var(--d${k})`}));
-      RB.forEach((b, t) => ramp.append(h("span", {class: "tk num", style: `left:${(t + 1) / 8 * 100}%`}, h("b", null, ["½×", "⅔×", "0.8×", "1×", "1.25×", "1.5×", "2×"][t]), fmtPc(b * R.base))));
+      RB.forEach((b, t) => ramp.append(h("span", {class: "tk num", style: `left:${(t + 1) / 8 * 100}%`}, h("b", null, ["½×", "⅔×", "0.8×", "1×", "1.25×", "1.5×", "2×"][t]), fmtTick(b * R.base))));
       box.replaceChildren(ttl, h("div", {class: "scale"}, ramp, h("span", {class: "nod"}, h("i"), "No data"))); return;
     }
     if (flowShown) {
@@ -971,6 +993,7 @@ function start(countries, topo, FLAGS, saved) {
       hoverHi(sw, members); ramp.append(sw);
     }
     ticks.forEach(([a, b], j) => ramp.append(h("span", {class: "tk num", style: `left:${(j + 1) / n * 100}%`}, h("b", null, a), b)));
+    if (ticks.every(t => !t[1])) ramp.classList.add("one");
     ttl.append(h("button", {class: "info", type: "button", "aria-expanded": String(state.note), "aria-label": "How to read this", title: "How to read this", onclick: () => { state.note = !state.note; renderLegend(); }}, "?"));
     const anyEst = L.est && S.ents.some(o => o.est);
     box.replaceChildren(...[ttl, h("div", {class: "scale"}, ramp, h("span", {class: "nod"}, h("i"), "No data"), anyEst ? h("span", {class: "nod estkey"}, h("i"), "Estimate with a wide margin") : null), state.note ? h("p", {class: "note"}, note) : null].filter(Boolean));
@@ -1147,7 +1170,7 @@ function start(countries, topo, FLAGS, saved) {
     const old = x => x && x.old ? h("em", null, ` · ${x.y} ${D.id === "mp" ? "estimate" : "figure"}`) : null, est = (k, x) => x && estimate(c, k, x.y) ? h("em", null, " · " + estimate(c, k, x.y)) : null;
     const s = D.ser(e), Q = LENS[state.lens].more, x = Q && o[Q.key], w = Q && at(D, W.x, Q.key, S.i);
     return h("div", {class: "tiles"},
-      Q ? wideTile(Q.name, x ? fmtM(Q, x.v) : "no data", [x ? [w ? `World ${fmtM(Q, w.v)} · ` : "", rk(Q.key), old(x), h("br")] : null, h("em", null, Q.what)], s.x && s.x[Q.key] ? spark(s.x[Q.key], D.years, S.i, `var(--${Q.ramp}4)`) : null) : null,
+      Q ? wideTile(Q.name, x ? [fmtM(Q, x.v), x.old ? h("small", {class: "yr"}, ` in ${x.y}`) : null] : "no data", [x ? [w ? `World ${fmtM(Q, w.v)} · ` : "", rk(Q.key), h("br")] : null, h("em", null, Q.what)], s.x && s.x[Q.key] ? spark(s.x[Q.key], D.years, S.i, `var(--${Q.ramp}4)`) : null) : null,
       tile("Population", o.pop ? fmtPop(o.pop.v, true) : "no data", o.pop ? [fmtShare(o.popShare) + " of the world", h("br"), rk("pop"), old(o.pop), est("pop", o.pop)] : null, spark(s.pop, D.years, S.i, "var(--people)")),
       tile(D.id === "mp" ? "GDP (PPP)" : "GDP", o.gdp ? fmtUSD(o.gdp.v * 1e6, true) : o.est ? h("span", {class: "rng"}, span2(o.est.gdp, estUSD)) : "no data", o.gdp ? [fmtShare(o.gdpShare) + " of the world", h("br"), rk("gdp"), old(o.gdp), est("gdp", o.gdp)] : o.est ? [span2(o.est.share, fmtShare) + " of the world", h("br"), h("em", null, `Estimates for ${o.est.year}, not ranked`)] : null, spark(s.gdp, D.years, S.i, "var(--output)")),
       tile("GDP per person", o.pc ? fmtPc(o.pc) : o.est && o.est.pc ? h("span", {class: "rng"}, span2(o.est.pc, estPc)) : "no data", o.pc ? [fmtX(o.rel) + " the world average", h("br"), rk("pc"), old(o.gdp)] : o.est && o.est.rel ? [span2(o.est.rel, fmtX) + " the world average", h("br"), h("em", null, `Estimates for ${o.est.year}, not ranked`)] : null),
@@ -1292,17 +1315,21 @@ function start(countries, topo, FLAGS, saved) {
     const th = (key, label) => h("th", {"aria-sort": sort.key === key ? (sort.dir < 0 ? "descending" : "ascending") : null, scope: "col"},
       h("button", {type: "button", onclick: () => { state.sort = {key, dir: sort.key === key ? -sort.dir : key === "name" ? 1 : -1}; renderTable(); }}, label + (sort.key === key ? (sort.dir < 0 ? " ↓" : " ↑") : "")));
     const yr = x => x && x.old ? h("small", null, " " + x.y) : null, set = selSet(), Q = D.id === "wb" && LENS[state.lens].more;
+    const cols = [
+      ["pop", "Population", o => o.pop ? [fmtPop(o.pop.v), h("small", null, "  " + fmtShare(o.popShare)), yr(o.pop)] : "–"],
+      ["gdp", "GDP", o => o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : o.est ? [span2(o.est.gdp, estUSD), h("small", null, "  estimate")] : "–"],
+      ["pc", "GDP per person", o => o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel))] : o.est && o.est.pc ? [span2(o.est.pc, estPc), h("small", null, "  estimate")] : "–"],
+      D.id === "wb" ? ["ppp", "Buying power", o => o.ppp ? [fmtPc(o.ppp.v), h("small", null, "  " + fmtX(o.prel))] : "–"] : null,
+      ["gr", "Growth", o => o.gr ? fmtGr(o.gr.v) : "–"],
+      Q ? [Q.key, Q.short || Q.name, o => o[Q.key] ? [fmtM(Q, o[Q.key].v), yr(o[Q.key])] : "–"] : null].filter(Boolean);
+    /* on a narrow screen the column the table is sorted by moves next to the names, where it can be seen without scrolling */
+    if (stacked.matches) cols.sort((a, b) => (b[0] === sort.key) - (a[0] === sort.key));
     box.replaceChildren(h("table", null,
       h("caption", {style: "caption-side:bottom;text-align:left;padding:8px 10px;color:var(--ink3);font-size:12px"}, `${S.year} · ${D.units} · small figures are shares of the world total and multiples of the world average`),
-      h("thead", null, h("tr", null, h("th", {scope: "col"}, h("button", {type: "button", disabled: true}, "#")), th("name", "Country"), th("pop", "Population"), th("gdp", "GDP"), th("pc", "GDP per person"), D.id === "wb" ? th("ppp", "Buying power") : null, th("gr", "Growth"), Q ? th(Q.key, Q.short || Q.name) : null)),
+      h("thead", null, h("tr", null, h("th", {scope: "col"}, h("button", {type: "button", disabled: true}, "#")), th("name", "Country"), cols.map(([k, label]) => th(k, label)))),
       h("tbody", null, rows.map((o, j) => h("tr", {class: set && set.has(o.c.iso) ? "sel" : null, onclick: () => select(o.c.iso, {force: true})},
         h("td", {class: "num"}, j + 1), h("td", null, h("span", {class: "nm"}, flag(o.c, "sm"), o.c.name)),
-        h("td", {class: "num"}, o.pop ? [fmtPop(o.pop.v), h("small", null, "  " + fmtShare(o.popShare)), yr(o.pop)] : "–"),
-        h("td", {class: "num"}, o.gdp ? [fmtUSD(o.gdp.v * 1e6), h("small", null, "  " + fmtShare(o.gdpShare)), yr(o.gdp)] : o.est ? [span2(o.est.gdp, estUSD), h("small", null, "  estimate")] : "–"),
-        h("td", {class: "num"}, o.pc ? [fmtPc(o.pc), h("small", null, "  " + fmtX(o.rel))] : o.est && o.est.pc ? [span2(o.est.pc, estPc), h("small", null, "  estimate")] : "–"),
-        D.id === "wb" ? h("td", {class: "num"}, o.ppp ? [fmtPc(o.ppp.v), h("small", null, "  " + fmtX(o.prel))] : "–") : null,
-        h("td", {class: "num"}, o.gr ? fmtGr(o.gr.v) : "–"),
-        Q ? h("td", {class: "num"}, o[Q.key] ? [fmtM(Q, o[Q.key].v), yr(o[Q.key])] : "–") : null)))));
+        cols.map(([, , cell]) => h("td", {class: "num"}, cell(o))))))));
   }
 
   /* ---------- bubbles ---------- */
@@ -1341,7 +1368,7 @@ function start(countries, topo, FLAGS, saved) {
       if (!d) { el.style.display = "none"; label.style.display = "none"; continue; }
       const R = Math.max(2.2, rad(d.o.popShare)), show = top.has(iso) || iso === state.sel, inside = R > 30;
       el.style.display = ""; el.style.transform = `translate(${x(d.o.rel)}px,${y(d.life)}px)`;
-      el.firstChild.setAttribute("r", R); el.firstChild.style.fill = colour(klass(d.o, S)) || "var(--nodata)";
+      el.firstChild.setAttribute("r", R); tint(el.firstChild, colour(klass(d.o, S)) || "var(--nodata)");
       label.style.display = show ? "" : "none";
       if (show) { label.style.transform = `translate(${x(d.o.rel)}px,${y(d.life)}px)`; label.setAttribute("x", inside ? 0 : R + 4); label.setAttribute("text-anchor", inside ? "middle" : "start");
         const tw = label.textContent.length * 7.4, x0 = x(d.o.rel) + (inside ? -tw / 2 : R + 4); boxes.push({iso, label, pop: d.o.pop.v, x0, x1: x0 + tw, y0: y(d.life) - 9, y1: y(d.life) + 9}); }
