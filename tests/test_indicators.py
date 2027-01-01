@@ -137,6 +137,11 @@ with sync_playwright() as p:                                                    
     for ind in doc['list']:                                                           # every indicator must be listed with its source
         if ind['name'] not in dialog or ind['source'] not in dialog:                  # name or source missing
             issues.append(f'{ind["key"]}: not in the Sources dialog')
+        if ind.get('note') and ind['note'] not in dialog:                             # a note names a further source or an exclusion, so it must be shown too
+            issues.append(f'{ind["key"]}: its note is not in the Sources dialog')
+    for key, group in (('cook', 'Development'), ('prot', 'Environment')):             # the two indicators added in January 2027, and the menu group each belongs to
+        if key not in want_menu.get(group, []):                                       # dict.get with an empty list for a missing group
+            issues.append(f'{key}: missing from the {group} group of the menu')
     pg.screenshot(path=OUT + 'indicators_sources.png')                                # a picture for looking at later
     ctx.close()                                                                       # close this browser profile
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True, reduced_motion='reduce')  # a phone-sized profile

@@ -90,7 +90,7 @@ i.lg,i.sm{font-style:normal}
 .insight{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 12px;margin-bottom:10px}
 .insight[hidden]{display:none}
 .insight .ftop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.insight .ftag{font:italic 500 15px/1.2 var(--display);color:var(--output)}
+.insight .ftag{font:italic 500 15px/1.2 var(--display);color:var(--output);white-space:nowrap}
 .insight .fsrc{font-size:12px;color:var(--ink3);margin-right:auto}
 .insight .ftag:only-of-type{margin-right:auto}
 .insight .ftop .ftag+.btn{margin-left:auto}
@@ -363,6 +363,10 @@ dialog::backdrop{background:rgba(10,15,20,.45)}
   .search input{padding-left:10px;padding-right:4px}
   .legend .ttl{position:relative;padding-right:30px}
   .legend .ttl .info{position:absolute;right:0;top:0}
+  /* fun fact card: a long source name gets a line of its own under the tag and buttons, so it cannot squeeze them */
+  .insight .ftop{flex-wrap:wrap}
+  .insight .ftop .ftag{margin-right:auto}
+  .insight .ftop .fsrc{order:9;flex:1 1 100%;margin:0}
 }
 @media (min-width:981px){.app{height:100%}.stage{overflow:hidden}}
 .pings{pointer-events:none}

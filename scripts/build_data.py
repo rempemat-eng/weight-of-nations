@@ -24,6 +24,7 @@ import re                                                         # standard lib
 import subprocess                                                 # standard library: run() starts another program (here curl) and collects its output
 import sys                                                        # standard library: command-line arguments and the exit code
 import tempfile                                                   # standard library: a throwaway folder for the downloaded PDF
+import time                                                       # standard library: sleep() waits a number of seconds
 import unicodedata                                                # standard library: normalize() separates letters from their accents
 import xml.etree.ElementTree as ET                                # standard library: reads XML documents as a tree of elements
 import urllib.parse                                               # standard library: quote() makes text safe to put in a web address
@@ -39,6 +40,7 @@ TODAY = datetime.date.today()                                     # date.today()
 AGENT = "weight-of-nations/1.0 (static atlas; daily open-data refresh)"   # Wikimedia asks automated clients to name themselves like this
 FIRST_YEAR = 1960                                                 # the World Bank series begin in 1960
 FETCHED = {}                                                      # filled by with_cache(): source name -> date its copy was downloaded
+WB_TRIES = 4                                                      # how often one World Bank request is tried before the build gives up
 
 SERIES = {                                                        # short key -> World Bank indicator code, downloaded for every year
     "pop": "SP.POP.TOTL",                                         # total population
@@ -134,13 +136,26 @@ def with_cache(name, loader):                                     # defined here
     return saved["data"]                                          # reading back from the file gives the same shapes whether fresh or cached
 
 
+def wb_page(url):                                                 # defined here: one page of a World Bank API answer, asked for again when the API stumbles
+    for attempt in range(WB_TRIES):                               # range(4) counts 0, 1, 2, 3: one number per attempt
+        if attempt:                                               # 0 is false: no pause before the first attempt
+            time.sleep(20 * attempt)                              # time.sleep() waits 20, then 40, then 60 seconds, so a short outage can pass
+        try:                                                      # now and then the API answers a sound request with "400" or with half an answer
+            answer = json.loads(fetch(url))                       # fetch() raises RuntimeError on an HTTP error; json.loads() raises ValueError on broken JSON
+            if len(answer) == 2:                                  # a proper answer has two parts: paging information and rows
+                return answer                                     # done
+            problem = RuntimeError(f"World Bank API error: {str(answer)[:200]} <- {url[:90]}")  # an error comes back as a one-item list
+        except (RuntimeError, ValueError) as error:               # a tuple of types catches either kind of failure
+            problem = error                                       # keep it: "error" itself is cleared when the except block ends
+        print(f"  World Bank attempt {attempt + 1} of {WB_TRIES} failed: {str(problem)[:150]}")  # leave a trace in the Actions log
+    raise problem                                                 # every attempt failed, so stop: World Bank data is essential
+
+
 def wb_rows(path, query):                                         # defined here: yield every row of a World Bank API answer, page by page
     page, pages = 1, 1                                            # tuple assignment sets both names at once
     while page <= pages:                                          # keep going until the last page has been read
         url = f"https://api.worldbank.org/v2/{path}?format=json&per_page=20000&page={page}&{query}"  # the API's address pattern
-        answer = json.loads(fetch(url))                           # a list: [paging information, rows]
-        if len(answer) != 2:                                      # an error comes back as a one-item list
-            raise RuntimeError(f"World Bank API error for {path}: {str(answer)[:200]}")  # stop: World Bank data is essential
+        answer = wb_page(url)                                     # a list: [paging information, rows]
         pages = answer[0]["pages"]                                # how many pages this query has
         if answer[0].get("lastupdated"):                          # dict.get() returns None when the key is missing
             FETCHED["wb"] = answer[0]["lastupdated"]              # the date of the World Bank's own release
@@ -229,57 +244,74 @@ def load_currencies():                                            # defined here
 
 
 def load_leaders():                                               # defined here: heads of state and government from the UN Protocol list
-    honorific = re.compile(r"\b(excellency|excellence|majesty|majest[eé]|highness|altesse|eminence|holiness|saintet[eé]|excelencia|honourable)\b|^excelent[ií]sim[oa]\b", re.I)  # lines such as "His Excellency"
-    courtesy = re.compile(r"^((mr|mrs|ms|miss|monsieur|madame|mme|se[ñn]or|se[ñn]ora|sr|sra)\.?\s+|(le|la)\s+(?=(roi|reine|grand-duc|g[ée]n[ée]ral|prince)\b))", re.I)  # courtesy titles, and the French article before a rank
-    mark = "\u2060"                                                # an invisible character the PDF puts in front of every name
+    honorific = re.compile(r"\b(excellency|excellence|majesty|majest[eé]|majestad|highness|altesse|eminence|holiness|saintet[eé]|excelencia|honourable)\b|^excelent[ií]sim[oa]\b", re.I)  # lines such as "His Excellency"
+    courtesy = re.compile(r"^((mr|mrs|ms|miss|monsieur|madame|mme|se[ñn]or|se[ñn]ora|sr|sra)\.?\s+|(le|la)\s+(?=(roi|reine|grand-duc|g[ée]n[ée]ral|prince)\b)|the custodian of the two holy mosques\s+)", re.I)  # courtesy titles, the French article before a rank, the Saudi king's style
+    nobody = re.compile(r"no prime minister|same as .*|none|[.… ]+", re.I)  # what the list writes where an office is empty or shared
+    tag = "{http://www.w3.org/1999/xhtml}"                        # pdftotext writes XHTML, so ElementTree puts this namespace in front of every tag name
     with tempfile.TemporaryDirectory() as folder:                 # a folder that is deleted again when the block ends
         pdf = Path(folder) / "list.pdf"                           # where the download is saved
         pdf.write_bytes(fetch("https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf", agent=AGENT))  # write_bytes() saves raw bytes; the UN site wants a named client
-        text = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, check=True).stdout.decode("utf-8")  # pdftotext keeps the page's columns; "-" prints to stdout
-    dated = re.search(r"Date:\s*(\d\d)/(\d\d)/(\d{4})", text)   # re.search() finds the first match; the groups are day, month, year
-    blocks = []                                                   # one dict per country: its header line and the lines down to "Full Title"
-    for line in text.split("\n"):                                 # go through the document line by line
-        if re.search(r"COUNTRY\s+HEAD OF STATE\s+HEAD OF GOVERNMENT", line):  # every country's table starts with this header
-            blocks.append({"header": line, "body": [], "open": True})  # start a new block
+        boxes = subprocess.run(["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, check=True).stdout  # -bbox lists every word with its position on the page; "-" prints to stdout
+    rows = []                                                     # every printed line of the document, top to bottom: a list of (left edge, right edge, word)
+    for page in ET.fromstring(boxes).iter(tag + "page"):          # fromstring() parses the XHTML bytes; .iter() walks the pages in order
+        words = sorted((float(w.get("yMin")), float(w.get("xMin")), float(w.get("xMax")), w.text or "") for w in page.iter(tag + "word"))  # sorted() orders the tuples by height on the page first
+        top = None                                                # the height of the line being collected
+        for y, x_min, x_max, word in words:                       # one word at a time, from the top of the page down
+            if top is None or y - top > 3:                        # lines are 11 points apart, so more than 3 points lower means a new line
+                rows.append([])                                   # start that line
+                top = y                                           # and remember its height
+            rows[-1].append((x_min, x_max, word))                 # add the word to the current line
+    dated, blocks = None, []                                      # the list's own date; one dict per country: its column edges and the lines down to "Full Title"
+    for row in rows:                                              # go through the document line by line
+        row.sort()                                                # list.sort() puts the words of a line in order from left to right
+        line = " ".join(word for _, _, word in row)               # the line as plain text
+        dated = dated or re.search(r"Date:\s*(\d\d)/(\d\d)/(\d{4})", line)  # re.search() finds a match; the groups are day, month, year; "or" keeps the first one found
+        if re.search(r"COUNTRY HEAD OF STATE HEAD OF GOVERNMENT", line):  # every country's table starts with this header
+            heads = [i for i, (_, _, word) in enumerate(row) if word == "HEAD"]  # enumerate() numbers the words: where the two "HEAD OF ..." headings begin
+            state = (row[heads[0]][0] + row[heads[0] + 2][1]) / 2  # the middle of "HEAD OF STATE": left edge of HEAD and right edge of STATE, halved
+            gov = (row[heads[1]][0] + row[heads[1] + 2][1]) / 2   # the middle of "HEAD OF GOVERNMENT", found the same way
+            half = (gov - state) / 2 + 2                          # each heading is centred over its column, so a column begins half a column left of it; 2 points of slack
+            blocks.append({"edges": (state - half, gov - half, 2 * gov - state - half), "body": [], "open": True})  # where the three name columns begin
         elif blocks and blocks[-1]["open"]:                       # inside a block, above its "Full Title" row
             if "Full Title" in line:                              # the names end here; titles and dates follow
                 blocks[-1]["open"] = False                        # stop collecting lines for this block
             else:                                                 # still in the names part
-                blocks[-1]["body"].append(line)                   # keep the line
+                blocks[-1]["body"].append(row)                    # keep the line
     people = {}                                                   # plain country name -> {"hos": [...], "hog": [...]}
     for block in blocks:                                          # read one country's table
-        gov_at, min_at = block["header"].index("HEAD OF GOVERNMENT"), block["header"].index("MINISTER")  # str.index() gives the column where each heading starts
-        column = lambda at: "hos" if at < gov_at - 15 else "hog" if at < min_at - 15 else "fm"  # which of the three columns a position belongs to; names start a little left of their heading
-        marks = [(row, m.start()) for row, line in enumerate(block["body"]) for m in re.finditer(mark, line)]  # finditer() yields every name marker; .start() is its column
-        starts = {c: min([at for _, at in marks if column(at) == c], default=None) for c in ("hos", "hog", "fm")}  # the leftmost name in each column
-        right = {"hos": next((starts[c] for c in ("hog", "fm") if starts[c] is not None), gov_at - 9),  # next() takes the first column to the right that has names, else a default
-                 "hog": starts["fm"] if starts["fm"] is not None else 10 ** 6}  # where each column's text must stop
-        left = min([at for at in starts.values() if at is not None], default=gov_at - 20)  # the country name sits to the left of this
-        found = {"hos": [], "hog": []}                            # the names read from this block
-        for row, at in marks:                                     # one marker per person
-            col = column(at)                                      # the column this person is in
-            if col == "fm":                                       # foreign ministers are not used
-                continue                                          # skip to the next marker
-            name = block["body"][row][at:right[col]]              # slicing a string: from the marker to the end of the column
-            for line in block["body"][row + 1:]:                  # a long name continues on the following lines
-                extra = line[max(at - 1, 0):right[col]].replace(mark, " ").strip()  # the same column on that line
-                if any(column(m.start()) == col for m in re.finditer(mark, line)) or (extra and honorific.search(extra)):  # the next person starts here
-                    break                                         # stop adding lines to this name
-                name += " " + extra                               # join the continuation (an empty string adds nothing)
-            name = " ".join(name.replace(mark, " ").split()).split(",")[0].strip()  # tidy spaces; cut honours such as ", GCMG" after the comma
-            name = re.sub(r"\b([A-Z]) (?=[a-z])", r"\1", name).replace("- ", "-")  # repair "R odrigo" and "Al- Burhan", artefacts of the PDF
-            name = re.sub(r"\s+[A-Z]\.[A-Z]\.$", "", name)        # drop a trailing "T.D." or "M.P."; $ anchors the pattern at the end
-            while courtesy.match(name):                           # .match() tests only the start of the string
-                name = courtesy.sub("", name)                     # drop "Mr.", "Madame", "le" and so on
-            for french, english in RANKS.items():                 # the list is partly in French
-                name = english + name[len(french):] if name.startswith(french + " ") else name  # str.startswith() tests the beginning; the slice keeps the rest
-            muddled = re.search(r"\b(mr|mrs|ms|monsieur|madame|excellency|excellence)\b", name, re.I)  # a title in the middle means two entries ran together
-            if name and not muddled and not re.fullmatch(r"[.… ]+", name):  # fullmatch(): the whole text is dots, as for an empty entry
-                found[col].append(name)                           # keep the name; a muddled or empty entry is left out
-        country = plain(" ".join(line[:left] for line in block["body"]))  # the text left of the names, cleaned for matching
+        hos_at, hog_at, fm_at = block["edges"]                    # unpack the three column edges
+        found = {}                                                # the names read from this block
+        for col, left, right in (("hos", hos_at, hog_at), ("hog", hog_at, fm_at)):  # the two columns that are used; foreign ministers are not
+            names, fresh = [], True                               # the people in this column; fresh: the next text starts a new person
+            for row in block["body"]:                             # top to bottom
+                cell = " ".join(word for x_min, _, word in row if left <= x_min < right)  # the words of this line that begin inside the column
+                if not cell:                                      # nothing in this column on this line
+                    continue                                      # skip to the next line
+                if honorific.search(cell):                        # "His Excellency" and the like stand above every name
+                    fresh = True                                  # so the next line begins a new person
+                elif fresh:                                       # the first line of a name
+                    names.append(cell)                            # start the new person
+                    fresh = False                                 # further lines belong to the same person
+                else:                                             # a long name continues on the following lines
+                    names[-1] += " " + cell                       # join the continuation to the last person
+            found[col] = []                                       # the tidied names of this column
+            for name in names:                                    # tidy one name
+                name = " ".join(name.split()).split(",")[0].strip()  # tidy spaces; cut honours such as ", GCMG" after the comma
+                name = re.sub(r"\b([A-Z]) (?=[a-z])", r"\1", name).replace("- ", "-")  # repair "R odrigo" and "Al- Burhan", artefacts of the PDF
+                name = re.sub(r"\s+[A-Z]\.[A-Z]\.$", "", name)    # drop a trailing "T.D." or "M.P."; $ anchors the pattern at the end
+                while courtesy.match(name):                       # .match() tests only the start of the string
+                    name = courtesy.sub("", name)                 # drop "Mr.", "Madame", "le" and so on
+                for french, english in RANKS.items():             # the list is partly in French
+                    name = english + name[len(french):] if name.startswith(french + " ") else name  # str.startswith() tests the beginning; the slice keeps the rest
+                muddled = re.search(r"\b(mr|mrs|ms|monsieur|madame|excellency|excellence)\b", name, re.I)  # a title in the middle means two entries ran together
+                if name and not muddled and not nobody.fullmatch(name):  # fullmatch(): the whole text says that nobody holds the office
+                    found[col].append(name)                       # keep the name; a muddled or empty entry is left out
+        country = plain(" ".join(word for row in block["body"] for x_min, _, word in row if x_min < hos_at))  # the words left of the names, cleaned for matching
         people[country] = found                                   # store this country's names
     if len(people) < 185 or not dated:                            # the list has 195 entries when it is read correctly
         raise RuntimeError("UN leaders list could not be read")   # with_cache() then falls back to the saved copy
+    if sum(1 for found in people.values() if found["hos"]) < 180:  # nearly every entry names a head of state
+        raise RuntimeError("UN leaders list was read without its names")  # a changed layout must not stop the whole refresh: the saved copy is used
     return {"date": f"{dated.group(3)}-{dated.group(2)}-{dated.group(1)}", "by_name": people}  # the list's own date, as year-month-day
 
 
@@ -624,9 +656,9 @@ def check(everything, previous=None):                             # defined here
         if not rec.get("name"):                                   # an empty or missing name
             problems.append(f"{rec['iso']} has no name")  # list.append() adds this message to the list of problems
     if len(world["regions"]) != 7 or abs(sum(r["pop"][-1] for r in world["regions"]) / world["pop"][-1] - 1) > 0.01:  # the seven regions must add up to the world
-        problems.append("the World Bank regions are missing or do not add up to the world")
+        problems.append("the World Bank regions are missing or do not add up to the world")  # list.append() adds this message to the list of problems
     if len(world["hist"]["regions"]) != 8:                        # Maddison divides the world into eight regions
-        problems.append("the Maddison regions are missing")
+        problems.append("the Maddison regions are missing")  # list.append() adds this message to the list of problems
     stops = world["hist"]["years"]                                # the long-run years
     if stops[:6] != EARLY_STOPS or stops[-1] < 2022:              # [:6] is the first six items
         problems.append("the long-run years are not as expected")  # list.append() adds this message to the list of problems

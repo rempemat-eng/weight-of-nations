@@ -4,7 +4,7 @@ An interactive atlas of where the world's people live and where its output is ma
 
 - **Map**, **Globe**, **Bubbles** and **Table** views of population, GDP, GDP per person, buying power and growth, shown on a night-sky stage; the globe turns with one finger and zooms with a pinch
 - **Two looks**: the modern night-sky stage, or an antique desk globe with parchment seas, muted inks, serif lettering and compass roses; one button on the map switches, and the choice is remembered
-- **More indicators**: a menu next to the main buttons colours the map by life expectancy, child mortality, births per woman, ageing, city living, population density, the Human Development Index, internet use, access to electricity, women in parliament, CO₂ per person, forest cover or renewable energy, each with its ranking, world figure and history since 1960 where the series goes back that far
+- **More indicators**: a menu next to the main buttons colours the map by life expectancy, child mortality, births per woman, ageing, city living, population density, the Human Development Index, internet use, access to electricity, clean cooking, women in parliament, CO₂ per person, forest cover, protected land or renewable energy, each with its ranking, world figure and history since 1960 where the series goes back that far
 - **Buying power**: GDP per person at purchasing power parity, so incomes are compared at the prices people pay at home; each profile says how much cheaper or dearer the country is than the United States
 - **Time zones** button: the current time in every country, coloured by how far its clock is from yours, with the night side of the planet shaded and the point where the sun is overhead
 - **Regions**: 42 countries split into their states, provinces or statistical regions (667 in all), with population, GDP, GDP per person against the national average, growth, life expectancy, unemployment, education and household income
@@ -51,7 +51,7 @@ An interactive atlas of where the world's people live and where its output is ma
 
 So a new release from the World Bank, the IMF or the OECD reaches the site within a day. In the app, **Check for newer figures** (under every profile and in **Sources**) asks the site whether a newer build exists and reloads if so; otherwise the app picks new files up the next time it is opened with a connection.
 
-If the World Bank cannot be reached, or the checks fail, nothing is published and the site keeps its previous data. If one of the other sources fails, its last good copy in `sources/cache/` is used and the log says so; if the OECD or the IMF's trade service cannot be reached, the regional and trade files simply stay as they are. GitHub pauses scheduled workflows in repositories with no activity for 60 days; the data commits count as activity, and the monthly check-date commit guarantees one. GitHub can also delay or skip a scheduled run when it is busy, which is why the run is daily.
+A World Bank request that fails is tried up to four times, because its service now and then refuses a sound request. If the World Bank still cannot be reached, or the checks fail, nothing is published and the site keeps its previous data. If one of the other sources fails, its last good copy in `sources/cache/` is used and the log says so; if the OECD or the IMF's trade service cannot be reached, the regional and trade files simply stay as they are. GitHub pauses scheduled workflows in repositories with no activity for 60 days; the data commits count as activity, and the monthly check-date commit guarantees one. GitHub can also delay or skip a scheduled run when it is busy, which is why the run is daily.
 
 When the World Bank publishes a new year, the slider extends by itself.
 
@@ -102,7 +102,7 @@ The scripts need Python 3.9 or later and `curl`, both of which a Mac already has
 | Buying power (GDP per person at purchasing power parity, from 1990) | [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), from the International Comparison Program; IMF for Taiwan and the latest years |
 | Time zones of each country | [IANA Time Zone Database](https://www.iana.org/time-zones) (public domain); the current time comes from the visitor's device |
 | GDP ranges for North Korea, Cuba, Eritrea and Syria | UN Statistics Division (National Accounts Main Aggregates), Bank of Korea, ECLAC (CEPALSTAT), UNCTAD, World Bank Syria Macro-Fiscal Assessment 2025, Hayes (2025); entered by hand in `sources/estimates.json` |
-| The indicators in the More menu | UN Population Division, UN IGME, UNDP, ITU, Inter-Parliamentary Union, FAO, EDGAR (European Commission), Tracking SDG 7, all but UNDP via the [World Bank's open data](https://data.worldbank.org/); each is named with a link in the app's Sources. Defined in `sources/indicators.json` |
+| The indicators in the More menu | UN Population Division, UN IGME, UNDP, ITU, Inter-Parliamentary Union, FAO, EDGAR (European Commission), Tracking SDG 7, UNEP-WCMC and IUCN (World Database on Protected Areas), all but UNDP via the [World Bank's open data](https://data.worldbank.org/); each is named with a link in the app's Sources. Defined in `sources/indicators.json` |
 | Trade partners | [IMF, International Trade in Goods by partner country](https://data.imf.org/en/datasets/IMF.STA:IMTS) (formerly Direction of Trade Statistics) |
 | Regions within countries | [OECD Regional Database](https://www.oecd.org/en/data/datasets/oecd-regional-database.html), large regions (CC BY 4.0) |
 | Region outlines | [Natural Earth](https://www.naturalearthdata.com/) 1:10m states and provinces (public domain), grouped into OECD regions |
@@ -116,8 +116,9 @@ The app's own **Sources** button explains how the figures are combined: fixed sh
 The facts behind the **Fun fact** button are not stored anywhere: `factList()` in `app.js` works each one out from the
 data when the button is pressed, so the counts follow the daily refresh by themselves. To add one, add a line of the form
 `add("sentence", listOfCountries, "optional detail", "source")` inside that function; the countries in the list are the
-ones that light up. Facts that would rest on contested lists or on heavily revised latest-year estimates are left out on
-purpose.
+ones that light up. Facts about the indicators in the More menu sit in the `if (MORE)` block of the same function, which
+has helpers for a country's latest figure and for the world series. Facts that would rest on contested lists or on
+heavily revised latest-year estimates are left out on purpose.
 
 ## How the regions were made
 

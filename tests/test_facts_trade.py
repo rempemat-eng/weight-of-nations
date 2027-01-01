@@ -10,7 +10,7 @@ with sync_playwright() as p:                                                    
     b = p.chromium.launch()                                                          # headless Chromium
     ctx = b.new_context(viewport={'width': 1360, 'height': 860}, reduced_motion='reduce'); pg = ctx.new_page()  # desktop, instant animations
     pg.on('console', lambda m: logs.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: logs.append(str(e))) # collect browser errors: page.on registers a callback for an event
-    pg.goto(URL); pg.wait_for_selector('.ctry[data-iso="DEU"]', state='attached'); pg.wait_for_timeout(900) # open the app and wait for the country shapes
+    pg.goto(URL); pg.wait_for_selector('.ctry[data-iso="DEU"]', state='attached'); pg.wait_for_selector('#lensMore'); pg.wait_for_timeout(900) # open the app and wait for the country shapes and for the More menu, whose data some facts use
     print('start: insight hidden', pg.evaluate('document.querySelector("#insight").hidden'), '| hint shown', pg.evaluate('!document.querySelector("#maphint").hidden')) # at the start the fact card is hidden and the hint is shown
     pg.screenshot(path=OUT + 'start.png')                                            # a picture of the starting screen
     # ---- fun facts: walk through the whole deck ----
@@ -26,6 +26,29 @@ with sync_playwright() as p:                                                    
     print('facts seen', len(seen))                                                   # how many different facts appeared
     for s in seen: print('   ', s['text'], '|', s['sub'][:90], '|', s['src'], '| lit', s['lit']) # list them with their detail, source and number of countries lit
     pg.screenshot(path=OUT + 'fact.png')                                             # a picture of the last fact
+    # ---- the facts worked out from the More menu's indicators, against data/indicators.json ----
+    more = {i['key']: i for i in json.load(open(ROOT + 'data/indicators.json'))['list']}  # dict comprehension: indicator key -> its entry in the data file
+    def world(k): return [(more[k]['from'] + n, v) for n, v in enumerate(more[k]['world']) if v is not None]  # defined here: a world series as (year, value) pairs without the gaps
+    def rnd(v): return int(v + 0.5)                                                  # defined here: round half up, as JavaScript's Math.round does for positive numbers
+    last = json.load(open(ROOT + 'data/countries.json'))[0]['years'][1]                # the last year on the slider, which is the year the facts describe
+    def latest(k, iso):                                                              # defined here: a country's figure as the app shows it for the last year, or None
+        series = more[k]['c'].get(iso) or []                                         # dict.get gives None for a country without this indicator
+        for back in range(6):                                                        # the last year first, then up to five years earlier
+            n = last - back - more[k]['from']                                        # position of that year in the list
+            if 0 <= n < len(series) and series[n] is not None: return series[n]      # inside the list and not a gap: this is the figure
+        return None                                                                  # no figure near enough
+    free = [c['iso'] for c in json.load(open(ROOT + 'data/countries.json'))[1:] if c.get('independent')]  # the independent states, which are the ones the facts count
+    cook, child, urban, prot, women = world('cook'), world('child'), world('urban'), world('prot'), world('women')  # the five world series the facts quote
+    turn = next(y for y, v in urban if v > 50)                                       # built-in next: the first year in which most people lived in towns and cities
+    kept = sum(1 for i in free if (latest('prot', i) or 0) >= 30)                    # independent states with at least 30% of their land protected
+    half = sum(1 for i in free if (latest('women', i) or 0) >= 50)                   # independent states where women hold at least half of the seats
+    expected = [f'In {cook[0][0]}, {rnd(100 - cook[0][1])}% of humanity cooked', f'By {cook[-1][0]} it was {rnd(100 - cook[-1][1])}%',  # clean cooking: the first and the latest world figure
+                f'In {child[0][0]}, {rnd(child[0][1])} of every 1,000 children', f'By {child[-1][0]} it was {rnd(child[-1][1])}.',  # child mortality: the same two ends
+                f'Since {turn} more than half of humanity', f'{kept} countries have put at least 30%', f'on land the world stands at {prot[-1][1]:.1f}%',  # the urban turning point; protected land
+                f'in {half} countries. Across all the world', f'their share is {rnd(women[-1][1])}%', 'have no electricity at home', 'onto each square kilometre']  # women in parliament; electricity; density
+    told = ' | '.join(s['text'] for s in seen)                                       # str.join: every fact text in one string
+    for piece in expected:                                                           # each figure the data file implies must appear in a fact
+        if piece not in told: issues.append(f'no fact says "{piece}"')               # report the missing one
     pg.click('#insight button:has-text("Close")'); pg.wait_for_timeout(150)          # close the card
     if pg.evaluate('document.querySelectorAll("#map .ctry.dim").length') or not pg.evaluate('document.querySelector("#insight").hidden'): issues.append('closing the fact left a highlight or the card') # closing must clear the highlight and hide the card
     # ---- trade: every country ----
@@ -77,6 +100,12 @@ with sync_playwright() as p:                                                    
     pg.goto(URL); pg.wait_for_selector('.ctry[data-iso="DEU"]', state='attached'); pg.wait_for_timeout(900) # open the app on the phone
     print('phone start scrollWidth', pg.evaluate('document.documentElement.scrollWidth')); pg.screenshot(path=OUT + 'phone_start.png') # print the page width and take a picture
     pg.tap('#fact'); pg.wait_for_timeout(300); pg.screenshot(path=OUT + 'phone_fact.png') # page.tap is a finger tap: open a fun fact
+    for n in range(80):                                                              # look for the fact with the longest source name
+        if 'fifth birthday' in pg.evaluate('document.querySelector("#insight .lead").textContent'): break # the child mortality fact names a UN group of eight words
+        pg.tap('#insight button:has-text("Another")'); pg.wait_for_timeout(40)       # not yet: ask for another fact
+    top = pg.evaluate('({tag: document.querySelector("#insight .ftag").getBoundingClientRect().height, src: document.querySelector("#insight .fsrc").getBoundingClientRect().height, text: document.querySelector("#insight .lead").textContent})'); print('phone fact header', top) # heights of the "Fun fact" tag and of the source line
+    if 'fifth birthday' not in top['text'] or top['tag'] > 24 or top['src'] > 40: issues.append(f'phone: a long source name squeezes the fact card header: {top}') # the tag stays on one line and the source on at most two
+    pg.screenshot(path=OUT + 'phone_fact_long_source.png')                           # a picture of it
     if pg.evaluate('document.documentElement.scrollWidth') > 390: issues.append('phone: fact card makes the page scroll sideways') # the card must not make the page wider than the screen
     pg.tap('#insight button:has-text("Close")'); pg.wait_for_timeout(100)            # close the card
     box = pg.locator('#map .ctry[data-iso="BRA"]').first.bounding_box(); pg.touchscreen.tap(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); pg.wait_for_timeout(500) # tap the middle of Brazil on the map
@@ -88,6 +117,11 @@ with sync_playwright() as p:                                                    
     st = pg.evaluate('({sw: document.documentElement.scrollWidth, tabs: document.querySelector(".tabs").scrollWidth + "/" + document.querySelector(".tabs").clientWidth})'); print('phone trade', st) # page width, and the tab bar's full width against its visible width
     if st['sw'] > 390: issues.append('phone: trade tab makes the page scroll sideways') # the page must not scroll sideways
     pg.screenshot(path=OUT + 'phone_trade_panel.png'); pg.evaluate('window.scrollTo(0, 0)'); pg.wait_for_timeout(200); pg.screenshot(path=OUT + 'phone_trade_map.png') # pictures of the trade panel and of the map above it
+    for iso in ('bra', 'deu', 'grl', 'nzl'):                                         # the map is framed in code for each: it must never slide half out of its box
+        pg.evaluate(f'location.hash = "#{iso}-2025-pop-wb-map"'); pg.wait_for_timeout(700) # open the country; the Trade tab stays selected, so the map frames its partners
+        gap = pg.evaluate('(() => { const m = document.querySelector("#map").getBoundingClientRect(), w = document.querySelector("#map .sphere").getBoundingClientRect(); return {top: w.top - m.top, bottom: m.bottom - w.bottom, left: w.left - m.left, right: m.right - w.right}; })()') # distance from the world's outline to each edge of the box; negative means the world runs past that edge
+        for a, z in (('top', 'bottom'), ('bottom', 'top'), ('left', 'right'), ('right', 'left')): # each edge with the one opposite
+            if gap[a] > 14 and gap[z] < -1: issues.append(f'phone {iso}: empty band at the {a} of the map while the world is cut off at the {z}: {gap}') # an empty band on one side is only acceptable when nothing is cut off on the other
     ctx.close()                                                                      # close this browser profile
     print('ISSUES', len(issues)); [print('  ', i) for i in issues[:30]]              # report the number of issues and the first thirty
     print('LOGS', len(logs), logs[:6])                                               # and the browser's errors

@@ -315,6 +315,15 @@ function start(countries, topo, FLAGS, saved) {
 
   /* ---------- globe: the same shapes on an orthographic projection, turned by dragging ---------- */
   const RADN = Math.PI / 180, HOME = [-10, -18], GRAT = d3.geoGraticule().step([15, 15]).precision(5)(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  /* zoom.transform does not apply the pan limits that dragging obeys, so a view set in code could slide the flat map half out of its box
+     (empty sky on one side, land cut off on the other, and a jump at the next touch). inBox() pulls such a view back: along each axis the
+     world (its outline is kept in worldBox by the layout) is centred while it is smaller than the box, and otherwise has to cover the box
+     but for a 12-pixel margin */
+  let worldBox = null;
+  const inBox = t => {
+    const b = worldBox || [[0, 0], [Wd, Hd]], fit = (v, size, lo, hi) => t.k * (hi - lo) <= size ? (size - t.k * (lo + hi)) / 2 : clamp(v, Math.max(size * (1 - t.k), size - t.k * hi - 12), Math.min(0, 12 - t.k * lo));
+    return d3.zoomIdentity.translate(fit(t.x, Wd, b[0][0], b[1][0]), fit(t.y, Hd, b[0][1], b[1][1])).scale(t.k);
+  };
   let mode = "flat", rot = HOME.slice(), gk = 1, gBase = 100, lo = false, geo = null, gRaf = 0, gFast = false, ptMs = 0.001, hold = null;
   const tally = f => { let n = 0; const walk = c => { if (typeof c[0] === "number") n++; else c.forEach(walk); }; if (f.geometry) walk(f.geometry.coordinates); return n; };
   /* each shape gets two lighter copies of its outline: a medium one that is indistinguishable until zoomed in, and a
@@ -443,7 +452,7 @@ function start(countries, topo, FLAGS, saved) {
     if (prev && prev.k > 1.01) { const ll = projection.invert(prev.invert([Wd / 2, Hd / 2])); if (ll && isFinite(ll[0])) keep = {k: prev.k, ll}; }
     Wd = r.width; Hd = r.height;
     svg.attr("viewBox", `0 0 ${Wd} ${Hd}`);
-    projection.fitExtent([[10, 10], [Wd - 10, Hd - 10]], {type: "Sphere"});
+    projection.fitExtent([[10, 10], [Wd - 10, Hd - 10]], {type: "Sphere"}); worldBox = path.bounds({type: "Sphere"});
     sphere.attr("d", path({type: "Sphere"})); grat.attr("d", path(d3.geoGraticule10()));
     for (const s of allShapes) s.el.setAttribute("d", path(s.f) || "");
     syncLayers(); drawRegions(); drawFlows(); setPings(); drawNight();
@@ -467,7 +476,7 @@ function start(countries, topo, FLAGS, saved) {
     }
     zoom.translateExtent([[0, 0], [Wd, Hd]]).extent([[0, 0], [Wd, Hd]]);
     let t = d3.zoomIdentity;
-    if (keep) { const c = projection(keep.ll); t = d3.zoomIdentity.translate(Wd / 2, Hd / 2).scale(keep.k).translate(-c[0], -c[1]); }
+    if (keep) { const c = projection(keep.ll); t = inBox(d3.zoomIdentity.translate(Wd / 2, Hd / 2).scale(keep.k).translate(-c[0], -c[1])); }
     svg.call(zoom.transform, t);
     paint(); markSel();
   }
@@ -493,7 +502,7 @@ function start(countries, topo, FLAGS, saved) {
     const cur = d3.zoomTransform(svg.node()), min = Math.min(Wd, Hd);
     if (!force && p.size * cur.k >= 14) return;
     const k = force ? Math.max(1, Math.min(24, (wide ? 0.62 : 0.22) * min / p.size)) : Math.max(cur.k, Math.min(0.1 * min / p.size, 6));
-    svg.transition().duration(reduced ? 0 : 700).call(zoom.transform, d3.zoomIdentity.translate(Wd / 2, Hd / 2).scale(k).translate(-p.x, -p.y));
+    svg.transition().duration(reduced ? 0 : 700).call(zoom.transform, inBox(d3.zoomIdentity.translate(Wd / 2, Hd / 2).scale(k).translate(-p.x, -p.y)));
   }
   const zb = () => mode === "globe" ? spin : zoom;
   $("#zin").onclick = () => svg.transition().duration(reduced ? 0 : 250).call(zb().scaleBy, 1.8);
@@ -750,6 +759,26 @@ function start(countries, topo, FLAGS, saved) {
     add(`In ${grey.length} countries at least one person in five is 65 or older.`, grey, undefined, "World Bank");
     add(`In ${low.length} countries women have fewer than 2.1 children on average, too few to keep the population steady without migration.`, low, undefined, "World Bank");
     add(`In ${offline.length} countries fewer than half of the people use the internet.`, offline, undefined, "World Bank");
+    if (MORE) {
+      /* facts from the More menu. x(): a country's latest figure; ws(): a world series as [position, year, value]; some(): "3 countries" or "1 country";
+         srcOf(): the first name in the indicator's source line, so no source is typed here */
+      const x = (c, k) => { const o = L.m.get(c.iso); return o && o[k] ? o[k].v : null; }, ws = k => (W.x[k] || []).map((v, t) => [t, DS.wb.years[t], v]).filter(p => p[2] != null);
+      const some = n => `${n} ${n === 1 ? "country" : "countries"}`, srcOf = (k, y) => `${((MORE.list.find(q => q.key === k) || {}).source || "").split(/,| \(/)[0]}, ${y}`, ends = s => [s[0], s[s.length - 1]];
+      const cook = ws("cook"), smoky = states.filter(c => x(c, "cook") != null && x(c, "cook") < 10);
+      if (cook.length > 1) { const [a, b] = ends(cook); add(`In ${a[1]}, ${Math.round(100 - a[2])}% of humanity cooked over wood, charcoal, dung, coal or kerosene. By ${b[1]} it was ${Math.round(100 - b[2])}%, still about ${(DS.wb.wPop[b[0]] * (100 - b[2]) / 1e11).toFixed(1)} billion people.`, smoky, `Fewer than one person in ten cooks with a clean fuel in ${names(smoky)}.`, srcOf("cook", b[1])); }
+      const prot = ws("prot"), kept = states.filter(c => x(c, "prot") >= 30);
+      if (prot.length) { const b = ends(prot)[1]; add(`${cap(some(kept.length))} ${kept.length === 1 ? "has" : "have"} put at least 30% of ${kept.length === 1 ? "its" : "their"} land under national protection. Governments agreed in 2022 to protect that share of the world's land and sea by 2030; on land the world stands at ${nf(b[2], 1)}%.`, kept, undefined, srcOf("prot", b[1])); }
+      const urban = ws("urban"), turn = urban.find(p => p[2] > 50), rural = states.filter(c => x(c, "urban") != null && x(c, "urban") < 50);
+      if (turn && urban[0][2] < 50) { const [a, b] = ends(urban); add(`Since ${turn[1]} more than half of humanity has lived in towns and cities. In ${a[1]} it was ${Math.round(a[2])}%, and now it is ${Math.round(b[2])}%.`, rural, `Still mostly rural: ${names(rural)}.`, srcOf("urban", b[1])); }
+      const child = ws("child"), worst = states.filter(c => x(c, "child") != null).sort((p, q) => x(q, "child") - x(p, "child")).slice(0, 5);
+      if (child.length > 1) { const [a, b] = ends(child), stuck = states.filter(c => x(c, "child") >= a[2]); add(`In ${a[1]}, ${Math.round(a[2])} of every 1,000 children died before their fifth birthday. By ${b[1]} it was ${Math.round(b[2])}.`, stuck.length ? stuck : worst, stuck.length ? `Still above the world's ${a[1]} level: ${names(stuck)}.` : `Highest today: ${names(worst)}.`, srcOf("child", b[1])); }
+      const women = ws("women"), half = states.filter(c => x(c, "women") >= 50);
+      if (women.length) { const b = ends(women)[1]; add(`Women hold at least half of the seats in parliament in ${some(half.length)}. Across all the world's parliaments their share is ${Math.round(b[2])}%.`, half, undefined, srcOf("women", b[1])); }
+      const elec = ws("elec"), unlit = states.filter(c => x(c, "elec") != null && x(c, "elec") < 50);
+      if (elec.length) { const b = ends(elec)[1]; add(`About ${Math.round(DS.wb.wPop[b[0]] * (100 - b[2]) / 1e9) * 10} million people have no electricity at home. In ${some(unlit.length)} that is more than half of the population.`, unlit, undefined, srcOf("elec", b[1])); }
+      const dens = states.filter(c => x(c, "dens") != null).sort((p, q) => x(q, "dens") - x(p, "dens"));
+      if (dens.length > 20) { const a = dens[0], b = dens[dens.length - 1], lo = x(b, "dens"); add(`${cap(the(a))} fits about ${nf(Math.round(x(a, "dens") / 100) * 100)} people onto each square kilometre of its land. ${cap(the(b))} has ${nf(lo, lo < 10 ? 1 : 0)}.`, [a, b], "", srcOf("dens", L.m.get(a.iso).dens.y)); }
+    }
     if (TRADE) {
       const T = TRADE.countries, ty = d3.max(Object.values(T), e => e.y), topOf = (f, who) => PLACES.filter(c => T[c.iso] && T[c.iso][f].length && T[c.iso][f][0][0] === who);
       for (const [who, label] of [["CHN", "China"], ["USA", "The United States"], ["DEU", "Germany"]]) {
@@ -1314,7 +1343,7 @@ function start(countries, topo, FLAGS, saved) {
     if (flowShown && flowShown.items.length) {
       const pts = flowShown.items.flatMap(o => [flat(o.a), flat(o.b)]), x0 = d3.min(pts, q => q[0]), x1 = d3.max(pts, q => q[0]), y0 = d3.min(pts, q => q[1]), y1 = d3.max(pts, q => q[1]);
       const k = clamp(Math.min(Wd / Math.max(x1 - x0, 1), Hd / Math.max(y1 - y0, 1)) * 0.62, 1, 6);
-      if (k > 1.15) t = d3.zoomIdentity.translate(Wd / 2, Hd / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+      if (k > 1.15) t = inBox(d3.zoomIdentity.translate(Wd / 2, Hd / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
     }
     svg.transition().duration(reduced ? 0 : 650).call(zoom.transform, t);
   }

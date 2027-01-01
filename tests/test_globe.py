@@ -10,6 +10,9 @@ STATE = '''() => { const m = document.querySelector("#map"), sp = m.querySelecto
     cx: box ? box.x + box.width / 2 : dotOn ? +dot.getAttribute("cx") : null, cy: box ? box.y + box.height / 2 : dotOn ? +dot.getAttribute("cy") : null, hash: location.hash, title: document.querySelector("#panel h2").textContent}; }'''  # summary of what the globe shows
 def touch(cdp, kind, pts):                                                           # defined here: send a raw touch event
     cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': j} for j, (x, y) in enumerate(pts)]}) # CDP is Chrome's own control channel; this sends finger positions as a raw touch event
+names = {r['iso']: r['name'] for r in recs[1:]}                                      # dict comprehension: place code -> the name its profile is headed with
+SHOWN = '''name => { const m = document.querySelector("#map"), h = document.querySelector("#panel h2"), dot = m.querySelector(".dot.sel");
+  return !!h && h.textContent === name && ([...m.querySelectorAll(".ctry.sel")].some(e => e.getAttribute("d")) || (!!dot && dot.style.display !== "none")); }'''  # true once the named profile is open and something on the globe is marked as selected
 with sync_playwright() as p:                                                         # start playwright
     b = p.chromium.launch()                                                          # headless Chromium
     # ---- desktop: every country, mouse behaviour, history, themes ----
@@ -18,7 +21,10 @@ with sync_playwright() as p:                                                    
     pg.goto(URL + '#world-2025-pop-wb-globe'); pg.wait_for_selector('#map.globe .ctry[data-iso="DEU"]', state='attached'); pg.wait_for_timeout(700) # open the globe view and wait for the shapes
     far = 0                                                                          # how many countries did not end up near the centre
     for iso in isos:                                                                 # open every country through its link
-        pg.evaluate(f'location.hash = "#{iso.lower()}-2025-pop-wb-globe"'); pg.wait_for_timeout(70) # open each country through its link
+        pg.evaluate(f'location.hash = "#{iso.lower()}-2025-pop-wb-globe"')           # open each country through its link
+        try: pg.wait_for_function(SHOWN, arg=names[iso], timeout=3000)               # wait until its profile is open and its shape or dot carries the selected outline; a fixed pause was too short on a slow machine
+        except Exception: pass                                                       # if that never happens the check below reports it
+        pg.wait_for_timeout(40)                                                      # a moment for the globe to finish turning
         st = pg.evaluate(STATE)                                                      # the STATE script above reports where the selected shape sits
         if st['cx'] is None: issues.append(f'{iso}: nothing marked as selected on the globe'); continue # nothing has the selected outline: report and move on
         off = ((st['cx'] - st['w'] / 2) ** 2 + (st['cy'] - st['h'] / 2) ** 2) ** .5   # distance of the country from the centre of the view
